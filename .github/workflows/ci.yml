@@ -37,18 +37,41 @@ jobs:
       - run: uv run --locked mypy
       - run: uv run --locked pytest
       - run: uv build
-      - name: Smoke-test the installed wheel without development dependencies
+      - name: Validate and install wheel and source distribution
         shell: pwsh
         run: |
-          $runtime = Join-Path $env:RUNNER_TEMP "ontoc-runtime.txt"
-          $venv = Join-Path $env:RUNNER_TEMP "ontoc-wheel"
-          $wheel = (Get-ChildItem dist/*.whl).FullName
-          uv export --locked --no-dev --no-emit-project --no-hashes --output-file $runtime
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv venv --python '${{ matrix.python }}' $venv
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $python = Join-Path $venv $(if ($IsWindows) { "Scripts/python.exe" } else { "bin/python" })
-          uv pip install --python $python -r $runtime $wheel
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -I tests/wheel_smoke.py
-          exit $LASTEXITCODE
+          ./scripts/check-distributions.ps1 -Dist dist -PythonVersion '${{ matrix.python }}' -Scratch "$env:RUNNER_TEMP/ontoc-distributions"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manifest-${{ matrix.os }}-${{ matrix.python }}
+          path: ${{ runner.temp }}/ontoc-distributions/manifest.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  compare-manifests:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: manifest-*
+          path: manifests
+      - name: Compare all four installed manifest digests
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          root = Path("manifests")
+          expected = {
+              f"manifest-{os}-{version}/manifest.sha256"
+              for os in ("ubuntu-latest", "windows-latest") for version in ("3.12", "3.13")
+          }
+          actual = {p.relative_to(root).as_posix() for p in root.glob("*/*.sha256")}
+          assert actual == expected, actual
+          values = {(root / path).read_text(encoding="ascii").strip() for path in expected}
+          assert len(values) == 1, values
+          digest = values.pop()
+          assert re.fullmatch(r"[0-9a-f]{64}", digest), digest
+          print(f"Cross-platform enterprise manifest sha256 {digest}")
+          PY

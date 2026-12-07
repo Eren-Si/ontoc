@@ -4,19 +4,35 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ontoc"
-version = "0.0.0"
-description = "Ontology engineering toolkit and compiler"
+version = "0.1.0"
+description = "Deterministic ontology compiler for OWL, SHACL, and Python models"
+keywords = ["ontology", "compiler", "rdf", "owl", "shacl", "pydantic"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Compilers",
+]
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-    "filelock>=3.32.7,<4",
+    "filelock>=4.3.3,<5",
     "pydantic>=2.12.5,<3",
     "PyYAML>=6.0.3,<7",
     "rdflib>=7.6,<8",
     "typer>=0.20,<1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Eren-Si/ontoc"
+Documentation = "https://github.com/Eren-Si/ontoc/tree/main/docs"
+Repository = "https://github.com/Eren-Si/ontoc"
+Issues = "https://github.com/Eren-Si/ontoc/issues"
+Changelog = "https://github.com/Eren-Si/ontoc/blob/main/CHANGELOG.md"
 
 [project.scripts]
 ontoc = "ontoc.cli:app"
@@ -35,6 +51,7 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-config --strict-markers"
 
 [tool.ruff]

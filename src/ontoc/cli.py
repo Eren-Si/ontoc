@@ -8,6 +8,7 @@ from typing import Annotated
 import typer
 from filelock import Timeout
 
+from . import __version__
 from .compiler import AnalysisResult, analyze_ir, emit_compilation
 from .diagnostics import Diagnostic, format_json, format_text
 from .frontend import CheckResult, check_file, internal_error
@@ -37,8 +38,24 @@ OmissionOption = Annotated[
 ]
 
 
+def _show_version(value: bool) -> None:
+    if value:
+        typer.echo(f"ontoc {__version__}")
+        raise typer.Exit()
+
+
 @app.callback()
-def main() -> None:
+def main(
+    version: Annotated[
+        bool,
+        typer.Option(
+            "--version",
+            callback=_show_version,
+            is_eager=True,
+            help="Show the installed version.",
+        ),
+    ] = False,
+) -> None:
     """Check ontology definitions and build reproducible artifact bundles."""
 
 

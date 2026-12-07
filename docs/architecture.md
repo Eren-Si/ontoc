@@ -47,7 +47,7 @@ For example, the enterprise Employee inherits the single required displayName fr
 
 Target-aware checking and building share an immutable analysis result. Building adds artifact emission, [manifest encoding](manifest-spec.md) and [local publication](compiler-spec.md#determinism-and-publication). The source digest is calculated from the byte buffer consumed by parsing. Diagnostics can include source positions, while manifest assessments only reference semantic identifiers. Staging and publication have no role in backend semantics.
 
-The installed wheel contains the internal SHACL conformance adapter for repository development. pySHACL remains a development dependency and the adapter is outside the supported wheel API. Source checking and all three build targets run without it.
+The SHACL conformance adapter lives under the enterprise examples in the repository. pySHACL remains a development dependency. Source checking and all three build targets run without it.
 
 ## Open review questions
 

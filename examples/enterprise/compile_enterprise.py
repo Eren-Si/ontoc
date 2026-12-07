@@ -5,12 +5,12 @@ from collections import Counter
 from pathlib import Path
 from types import ModuleType
 
+from conformance import parse_turtle, validate_shacl
 from pydantic import BaseModel, ValidationError
 from rdflib.namespace import SH
 
 from ontoc.capabilities import Classification
 from ontoc.compiler import CompilationResult, compile_ir
-from ontoc.conformance import parse_turtle, validate_shacl
 from ontoc.diagnostics import format_json
 from ontoc.frontend import check_file
 

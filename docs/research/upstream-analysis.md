@@ -87,3 +87,7 @@ Synthetic classes each extend a base with required data properties and are built
 | 550 × 20 | 0 | 11,020 | 0 | 246 | 0 | 0 | 20,417,287 | 1.76 | Assessment count bound |
 
 These measurements informed separate row, assessment-text, diagnostic and output limits. Repeated provenance can dominate diagnostic output even when the IR is modest. The diagnostic budget counts related locations each time they are serialized. Single backend output buffers and the manifest encoder still allocate before size checks, and the peak above measures Python allocations rather than total process memory. A process-wide budget and streaming backends remain open.
+
+## Initial release dependency audit
+
+The release audit reported 40 OSV advisory matches against the Phase 1D filelock 3.32.7 lock. Some concern soft, asynchronous or SQLite-based locking APIs outside OntoC. The upgraded native FileLock API retains the same coordinated publication contract and leaves soft-lock fallback disabled. OntoC locks filelock 4.3.3 (MIT) and requires at least this reviewed patch level. [Upstream release](https://github.com/tox-dev/filelock/releases/tag/4.3.3) · [Package license and provenance](https://pypi.org/project/filelock/4.3.3/)

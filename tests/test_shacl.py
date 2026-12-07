@@ -6,10 +6,10 @@ from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.compare import isomorphic
 from rdflib.namespace import OWL, RDF, RDFS, SH
 
+from examples.enterprise.conformance import parse_turtle, validate_shacl
 from ontoc.backends.owl import OWL_TARGET
 from ontoc.backends.shacl import SHACL_TARGET
 from ontoc.compiler import compile_ir
-from ontoc.conformance import parse_turtle, validate_shacl
 from ontoc.frontend import check_file, check_source
 from ontoc.ir import OntologyIR
 from ontoc.targets import TargetRegistry

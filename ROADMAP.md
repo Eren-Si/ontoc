@@ -20,7 +20,7 @@ Delivered and reviewed. The SHACL backend and local pySHACL adapter validate RDF
 
 ### Phase 1D · Complete CLI and Reproducible Build System
 
-Implemented and pending Phase 1D review. Target-aware checking, reproducible manifests, staged publication, concurrent writer coordination and clean-wheel CI are in place. See the [compiler contract](docs/compiler-spec.md) and [Quick Start](README.md#quick-start). Release tagging and Phase 2 require review approval.
+Delivered and reviewed. Target-aware checking, reproducible manifests, staged publication, concurrent writer coordination and clean-wheel CI are in place. See the [compiler contract](docs/compiler-spec.md) and [Quick Start](README.md#quick-start). The initial release is in preparation. See the [release checklist](docs/releasing.md). Phase 2 requires a separate approval.
 
 Phase 1 is complete when the full bundle builds from the checked-in example without uncovered capability errors, the negative and reproducibility fixtures pass, and each supported mapping and known projection is documented. Any compatibility claim must have a corresponding conformance test.
 

@@ -1,0 +1,15 @@
+language: "0.1"
+ontology:
+  iri: https://example.org/people
+  version: "0.1.0"
+namespaces:
+  demo: "https://example.org/people#"
+classes:
+  demo:Person:
+    constraints:
+      demo:displayName: {required: true, max: 1}
+properties:
+  demo:displayName:
+    kind: data
+    domain: demo:Person
+    range: string

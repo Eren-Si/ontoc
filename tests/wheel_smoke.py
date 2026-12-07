@@ -1,8 +1,9 @@
-"""Exercise the installed console script from a wheel-only environment."""
+"""Exercise the installed console script in a distribution-only environment."""
 
 import json
 import subprocess
 import sys
+import tomllib
 from hashlib import sha256
 from importlib.metadata import version
 from importlib.util import find_spec, module_from_spec, spec_from_file_location
@@ -17,6 +18,9 @@ from rdflib.compare import isomorphic
 import ontoc
 
 ROOT = Path(__file__).resolve().parents[1]
+EXPECTED_VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+    "project"
+]["version"]
 SOURCE = ROOT / "examples/enterprise/ontology.yaml"
 FIXTURES = ROOT / "tests/fixtures"
 CLI = Path(sys.executable).with_name(
@@ -45,7 +49,7 @@ def verify_bundle(out: Path) -> str:
     manifest_bytes = (out / "manifest.json").read_bytes()
     manifest = json.loads(manifest_bytes)
     assert manifest["source_sha256"] == sha256(SOURCE.read_bytes()).hexdigest()
-    assert manifest["compiler_version"] == version("ontoc")
+    assert manifest["compiler_version"] == EXPECTED_VERSION
     assert manifest["omission_policy"] == "strict"
     assert len(manifest["assessments"]) == 105
     assert {item.name for item in out.iterdir()} == {
@@ -90,10 +94,22 @@ def main() -> None:
     sys.dont_write_bytecode = True
     for dependency in ("pyshacl", "pytest", "ruff", "mypy"):
         assert find_spec(dependency) is None, dependency
+    assert find_spec("ontoc.conformance") is None
+    assert ontoc.__version__ == version("ontoc") == EXPECTED_VERSION
     assert ontoc.__file__ is not None
     assert Path(sys.prefix) in Path(ontoc.__file__).parents
     with TemporaryDirectory(prefix="ontoc-wheel-smoke-") as path:
         work = Path(path)
+        installed_version = subprocess.run(
+            [str(CLI), "--version"],
+            cwd=work,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+        assert installed_version.stdout.decode().strip() == f"ontoc {EXPECTED_VERSION}"
+        assert installed_version.stderr == b""
+        print(installed_version.stdout.decode().strip())
         assert run_cli(work, "check") == []
         strict = run_cli(work, "check", "--target", "owl", status=1)
         assert (
@@ -143,6 +159,8 @@ def main() -> None:
         )
         assert verify_bundle(work / "enterprise") == digest
         print(f"enterprise manifest sha256 {digest}")
+        if len(sys.argv) == 2:
+            Path(sys.argv[1]).write_bytes(f"{digest}\n".encode("ascii"))
 
 
 if __name__ == "__main__":

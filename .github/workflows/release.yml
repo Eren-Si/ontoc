@@ -1,0 +1,117 @@
+name: Release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Request PyPI publication after environment approval
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ontoc-release-candidate
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'Eren-Si/ontoc' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      artifact-id: ${{ steps.candidate.outputs.artifact-id }}
+    steps:
+      - name: Require successful CI on this exact main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f status=success -f head_sha="$GITHUB_SHA" \
+            --jq '.workflow_runs | length')
+          test "$count" -gt 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          checksum: f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
+      - name: Require a version tag on the selected commit for publication
+        if: inputs.publish
+        run: |
+          version=$(python3 -c 'import pathlib, tomllib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')
+          test "$(git rev-parse --verify "refs/tags/v$version^{commit}")" = "$GITHUB_SHA"
+      - name: Build wheel and source distribution
+        run: |
+          export SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+          uv build --python 3.12
+          sha256sum dist/*.whl dist/*.tar.gz | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: candidate
+        with:
+          name: release-candidate
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  validate:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.13"
+          require-checksums: true
+          checksum: f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: candidate
+      - run: sha256sum --check --strict SHA256SUMS
+        working-directory: candidate
+      - name: Verify metadata and run both clean installations
+        shell: pwsh
+        run: |
+          ./scripts/check-distributions.ps1 -Dist candidate/dist -PythonVersion 3.12 -Scratch "$env:RUNNER_TEMP/ontoc-candidate"
+      - name: Audit locked runtime dependencies for the verified configurations
+        run: |
+          for platform in linux windows; do
+            for python in 3.12 3.13; do
+              uv audit --locked --no-dev --python-platform "$platform" --python-version "$python"
+            done
+          done
+
+  publish:
+    if: inputs.publish && github.repository == 'Eren-Si/ontoc' && github.ref == 'refs/heads/main'
+    needs: [build, validate]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ontoc/
+    permissions:
+      id-token: write
+    steps:
+      - name: Require publishing to be enabled in the protected environment
+        env:
+          RELEASE_ENABLED: ${{ vars.ONTOC_PYPI_PUBLISH_ENABLED }}
+        run: test "$RELEASE_ENABLED" = true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+      - run: sha256sum --check --strict SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true

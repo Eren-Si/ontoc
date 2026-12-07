@@ -8,7 +8,7 @@ from rdflib import Graph, Literal, URIRef
 from rdflib.namespace import RDFS, XSD
 from rdflib.plugins.parsers.notation3 import RDFSink, SinkParser, sfloat
 
-from .ir import OntologyIR
+from ontoc.ir import OntologyIR
 
 _NUMERIC = frozenset("0123456789.eE+-")
 

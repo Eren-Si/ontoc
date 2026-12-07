@@ -1,47 +1,96 @@
 # OntoC
 
-OntoC compiles versioned YAML ontology definitions into OWL in Turtle, SHACL Core shapes, and Python/Pydantic models. The source language supports metadata, namespaces, classes with single inheritance, data and object properties, domain and range, enumerations, and effective instance constraints.
+OntoC is a deterministic ontology compiler. It turns versioned ontology definitions into OWL, SHACL, and Python models while making semantic coverage and omissions explicit.
 
-**Status** · Phase 1D implements the target-aware CLI and reproducible local build bundles. The project is awaiting its initial release review.
+Keep class hierarchies, property definitions, and validation constraints in one reviewable YAML file. Compile that file for RDF and Python consumers, track artifact changes in version control, and see where a target projects or omits semantics.
 
-## Quick start
+## Five-minute quick start
 
-From the repository root with Python 3.12+ and uv installed, run the following commands. Use new paths for the output directories on each run.
-
-~~~sh
-uv sync --locked --no-dev
-uv run --locked --no-dev ontoc check examples/enterprise/ontology.yaml
-uv run --locked --no-dev ontoc check examples/enterprise/ontology.yaml --target owl --target shacl
-uv run --locked --no-dev ontoc build examples/enterprise/ontology.yaml --target owl --target shacl --target python --out-dir enterprise-build
-uv run --locked --no-dev ontoc build examples/enterprise/ontology.yaml --target owl --allow-omissions --out-dir enterprise-owl
-~~~
-
-In the [enterprise example](examples/enterprise/ontology.yaml), the domain and range of the `assignedTo` property determine types entailed by an RDF assignment. A separate `min: 1` constraint requires an assignment during instance validation. OWL and SHACL together cover all 35 distinct occurrences. OWL alone leaves 15 validation occurrences uncovered. Strict mode reports these as errors, and `--allow-omissions` turns them into warnings. Source errors and target naming errors remain blocking.
-
-The three-target build publishes `ontology.ttl`, `shapes.ttl`, `models.py`, and `manifest.json` together. The manifest records coverage, target contract versions, and SHA-256 values for the source, semantic IR, and artifacts. It is reproducible with identical source bytes, compiler version, locked dependencies, and canonical build options on the verified configurations. The OWL emitter covers only the documented subset, and each target retains its own semantics. See the [compiler contract](docs/compiler-spec.md) and [manifest contract](docs/manifest-spec.md).
-
-Use `--diagnostics json` for one versioned JSON document on stdout. Text diagnostics go to stderr and success summaries go to stdout. Both commands accept `--normalization-budget N` with a default of 100,000 work units. The destination needs an existing parent directory and must be available for a new bundle. See the [diagnostic contract](docs/diagnostics-spec.md).
-
-Generated models require Python 3.12+ and Pydantic 2.12.5 or newer within the 2.x series. A missing optional field has a `None` instance attribute and is excluded from normal serialization. Explicit input `None` for that field fails validation. The local pySHACL conformance adapter is for development and is outside the supported wheel API.
-
-## Development
+OntoC 0.1.0 is a release candidate. Install from this repository with [uv](https://docs.astral.sh/uv/getting-started/installation/) and Python 3.12 or 3.13. Both Python versions are verified on Ubuntu and Windows.
 
 ~~~sh
-uv sync --locked
-uv run --locked pytest
-uv run --locked ruff check .
-uv run --locked ruff format --check .
-uv run --locked mypy
-uv build
+git clone https://github.com/Eren-Si/ontoc.git
+cd ontoc
+uv tool install --python 3.12 .
+ontoc --version
 ~~~
 
-The [integration example](examples/enterprise/compile_enterprise.py) also exercises two RDF fixtures through the development-only pySHACL adapter and validates generated Python records.
+Save this standalone ontology as `ontology.yaml`, or use [the checked-in copy](examples/minimal/ontology.yaml).
 
-## Specifications and roadmap
+~~~yaml
+language: "0.1"
+ontology:
+  iri: https://example.org/people
+  version: "0.1.0"
+namespaces:
+  demo: "https://example.org/people#"
+classes:
+  demo:Person:
+    constraints:
+      demo:displayName: {required: true, max: 1}
+properties:
+  demo:displayName:
+    kind: data
+    domain: demo:Person
+    range: string
+~~~
 
-- [Architecture and open questions](docs/architecture.md)
-- [Source language](docs/language-spec.md), [IR contract](docs/ir-spec.md), [compiler contract](docs/compiler-spec.md), [manifest](docs/manifest-spec.md), and [diagnostics](docs/diagnostics-spec.md)
-- [Upstream research and licensing](docs/research/upstream-analysis.md) and [architecture decision record](docs/adr/0001-project-architecture.md)
-- [Implementation milestones](ROADMAP.md) and [contribution guide](CONTRIBUTING.md)
+Check the source, then compile it into a new directory.
 
-The project uses the [MIT License](LICENSE).
+~~~sh
+ontoc check ontology.yaml
+ontoc build ontology.yaml --target owl --target shacl --target python --out-dir people-build
+~~~
+
+~~~text
+people-build/
+  ontology.ttl     OWL class, property, domain and range
+  shapes.ttl       SHACL Core constraints
+  models.py        Pydantic record models
+  manifest.json    Source, semantic IR and artifact digests with coverage
+~~~
+
+Representative RDF excerpts below use compact Turtle syntax for readability.
+
+~~~turtle
+@prefix demo: <https://example.org/people#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+demo:displayName rdfs:domain demo:Person .
+~~~
+
+~~~turtle
+@prefix demo: <https://example.org/people#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+[] a sh:NodeShape ;
+   sh:targetClass demo:Person ;
+   sh:property [ sh:path demo:displayName ; sh:minCount 1 ; sh:maxCount 1 ] .
+~~~
+
+With Pydantic installed, run this from the output directory.
+
+~~~python
+from models import Person
+
+person = Person.model_validate({"displayName": "Alex"})
+print(person.model_dump())  # {'displayName': 'Alex'}
+~~~
+
+## Coverage and reproducibility
+
+The OWL domain axiom gives a type entailment for an RDF subject using `displayName`. SHACL checks that a focus node has one string value. The Python model checks an application record and uses Pydantic's record semantics.
+
+Strict mode requires at least one selected target to fully cover each occurrence. For this source, `ontoc check ontology.yaml --target owl` reports uncovered validation semantics. Use `ontoc build ontology.yaml --target owl --allow-omissions --out-dir people-owl` when an OWL-only projection is intentional. The manifest records each target's coverage and reason. Source and naming errors still block builds.
+
+Identical source bytes, OntoC version, locked dependencies, and build options produce the same bundle bytes across the verified configurations. Equivalent YAML formatting can change the source digest while preserving the semantic IR digest and artifact bytes. Target order and duplicate target arguments have no effect.
+
+## Supported subset
+
+The YAML language supports metadata, namespaces, classes with single inheritance, primitive and object property ranges, domain, required values, cardinality, and string enumerations. OntoC emits a bounded OWL subset and SHACL Core shapes. The Python target maps effective constraints to Pydantic records and cannot verify RDF class membership for a reference. Generated models use Python 3.12+ and Pydantic >=2.12.5,<3. Imports, inference, reasoning services, automatic generation, and Agent execution are outside this release's scope.
+
+- [Getting started](docs/getting-started.md) and [CLI reference](docs/cli.md)
+- [Language](docs/language-spec.md), [target mappings](docs/compiler-spec.md#backend-mappings), [manifest](docs/manifest-spec.md), and [diagnostics](docs/diagnostics-spec.md)
+- [Architecture and specifications](docs/README.md), [changelog](CHANGELOG.md), and [contributing](CONTRIBUTING.md)
+
+OntoC uses the [MIT license](LICENSE).

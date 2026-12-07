@@ -3,8 +3,8 @@
 import json
 from dataclasses import dataclass
 from hashlib import sha256
-from importlib.metadata import version
 
+from . import __version__
 from .compiler import AnalysisResult
 from .ir import semantic_hash
 from .targets import Artifact
@@ -34,7 +34,7 @@ def build_manifest(
     )
     record = {
         "schema_version": "0.1",
-        "compiler_version": version("ontoc"),
+        "compiler_version": __version__,
         "source_sha256": source_sha256,
         "ir_version": analysis.ir.ir_version,
         "semantic_ir_sha256": semantic_hash(analysis.ir),
