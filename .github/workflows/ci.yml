@@ -14,6 +14,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.12", "3.13"]
+        include:
+          # SHA-256 values for the x86_64 archives at
+          # https://github.com/astral-sh/uv/releases/tag/0.13.13
+          - os: ubuntu-latest
+            uv_checksum: f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9
+          - os: windows-latest
+            uv_checksum: b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,6 +30,7 @@ jobs:
         with:
           version: "0.13.13"
           require-checksums: true
+          checksum: ${{ matrix.uv_checksum }}
       - run: uv sync --locked --python ${{ matrix.python }}
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .

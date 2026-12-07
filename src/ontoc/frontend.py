@@ -8,7 +8,7 @@ from .analyzer import analyze
 from .ast import read_ast
 from .diagnostics import Diagnostic, Location, sort_diagnostics
 from .ir import IRVerificationError, OntologyIR, verify_ir
-from .normalize import normalize
+from .normalize import DEFAULT_NORMALIZATION_BUDGET, normalize
 from .provenance import Provenance
 from .yaml_input import MAX_SOURCE_BYTES, YamlInputError, read_yaml
 
@@ -33,7 +33,12 @@ def internal_error() -> CheckResult:
     )
 
 
-def check_source(source: bytes, display_path: str = "<memory>") -> CheckResult:
+def check_source(
+    source: bytes,
+    display_path: str = "<memory>",
+    *,
+    normalization_budget: int = DEFAULT_NORMALIZATION_BUDGET,
+) -> CheckResult:
     display_path = display_path.replace("\\", "/")
     if len(source) > MAX_SOURCE_BYTES:
         diagnostic = Diagnostic(
@@ -65,7 +70,9 @@ def check_source(source: bytes, display_path: str = "<memory>") -> CheckResult:
     model, diagnostics = analyze(syntax)
     if model is None:
         return _failed(diagnostics)
-    ir, provenance, diagnostics = normalize(model)
+    ir, provenance, diagnostics = normalize(
+        model, normalization_budget=normalization_budget
+    )
     if ir is None:
         return _failed(diagnostics)
     try:
@@ -76,7 +83,12 @@ def check_source(source: bytes, display_path: str = "<memory>") -> CheckResult:
     return CheckResult(ir, provenance, (), 0)
 
 
-def check_file(path: Path, display_path: str | None = None) -> CheckResult:
+def check_file(
+    path: Path,
+    display_path: str | None = None,
+    *,
+    normalization_budget: int = DEFAULT_NORMALIZATION_BUDGET,
+) -> CheckResult:
     name = (display_path if display_path is not None else str(path)).replace("\\", "/")
     try:
         with path.open("rb") as source:
@@ -87,4 +99,4 @@ def check_file(path: Path, display_path: str | None = None) -> CheckResult:
             "ONT001", "input", "Unable to read source file.", Location(name)
         )
         return _failed((diagnostic,), 3)
-    return check_source(data, name)
+    return check_source(data, name, normalization_budget=normalization_budget)

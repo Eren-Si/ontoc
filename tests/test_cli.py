@@ -72,7 +72,7 @@ def test_cli_contract_for_io_decode_and_internal_error(
     assert result.exit_code == 1 and result.stderr == ""
     assert json.loads(result.stdout)["diagnostics"][0]["details"] == {"byte_offset": 0}
 
-    def broken_frontend(*_args: object) -> frontend.CheckResult:
+    def broken_frontend(*_args: object, **_kwargs: object) -> frontend.CheckResult:
         raise RuntimeError("Private implementation details")
 
     monkeypatch.setattr(cli, "check_file", broken_frontend)
@@ -127,6 +127,7 @@ sys.stdout.buffer.write(canonical_json(ir))
 sys.stdout.buffer.write((semantic_hash(ir) + '\\n').encode())
 bad = path.read_bytes().replace(b'max: 1', b'max: 0').replace(b'ent:Department', b'wrong:Department')
 sys.stdout.buffer.write(format_json(check_source(bad, 'relative.yaml').diagnostics).encode())
+sys.stdout.buffer.write(format_json(check_file(path, normalization_budget=1).diagnostics).encode())
 """
     outputs = []
     for seed in ("0", "23", "9876"):
@@ -141,3 +142,15 @@ sys.stdout.buffer.write(format_json(check_source(bad, 'relative.yaml').diagnosti
         assert result.stderr == b""
         outputs.append(result.stdout)
     assert outputs[0] == outputs[1] == outputs[2]
+
+
+def test_cli_normalization_budget(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(ROOT)
+    args = ["check", EXAMPLE, "--diagnostics", "json", "--normalization-budget"]
+    result = runner.invoke(cli.app, [*args, "1"])
+    assert result.exit_code == 1 and result.stderr == ""
+    (diagnostic,) = json.loads(result.stdout)["diagnostics"]
+    assert diagnostic["code"] == "ONT208"
+    assert diagnostic["details"]["budget"] == 1
+    assert runner.invoke(cli.app, [*args, "100000"]).exit_code == 0
+    assert runner.invoke(cli.app, [*args, "0"]).exit_code == 2

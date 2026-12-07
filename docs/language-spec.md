@@ -19,7 +19,7 @@ HTTP(S) URI spellings use the ASCII RFC 3986 subset with lowercase scheme, a non
 
 ### Phase 1A implementation limits
 
-The parser accepts up to 1,048,576 source bytes, 64 nested node levels including the root, and 50,000 nodes including mapping keys. Crossing a limit produces `ONT101`. An explicit version directive, when supplied, must specify YAML 1.2. Tag directives are rejected with explicit tags. These limits apply to the source document. Materialization of inherited entries can grow beyond the source node count. See the [frontend spike](research/upstream-analysis.md#phase-1a-yaml-spike-and-dependencies).
+The parser accepts up to 1,048,576 source bytes, 64 nested node levels including the root, and 50,000 nodes including mapping keys. Crossing a limit produces `ONT101`. An explicit version directive, when supplied, must specify YAML 1.2. Tag directives are rejected with explicit tags. Inherited entries can grow beyond the source node count, so normalization has a separate [implementation budget](ir-spec.md#normalization-budget). See the [frontend spike](research/upstream-analysis.md#phase-1a-yaml-spike-and-dependencies).
 
 ## Metamodel
 

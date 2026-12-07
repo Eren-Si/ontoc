@@ -1,9 +1,10 @@
 # Compiler contract
 
-Phase 1A implements `ontoc check SOURCE [--diagnostics text|json]` through IR verification. It reads a single local file, reports diagnostics, and defaults to text. The target-aware command surface below is scheduled for later milestones.
+Phase 1A implements `ontoc check SOURCE [--diagnostics text|json] [--normalization-budget N]` through IR verification. It reads a single local file, reports diagnostics, and defaults to text. The [normalization budget](ir-spec.md#normalization-budget) defaults to 100,000 work units. The target-aware command surface below is scheduled for later milestones.
 
 ```text
-ontoc check SOURCE [--target owl|shacl|python ...] [--allow-omissions] [--diagnostics text|json]
+ontoc check SOURCE [--target owl|shacl|python ...] [--allow-omissions]
+                   [--diagnostics text|json] [--normalization-budget N]
 ontoc build SOURCE --target owl|shacl|python [--target ...] --out-dir DIR
                    [--allow-omissions] [--diagnostics text|json]
 ```

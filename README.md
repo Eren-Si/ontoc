@@ -16,6 +16,8 @@ uv run --locked ontoc check examples/enterprise/ontology.yaml --diagnostics json
 
 The text command prints `Source is valid.` for this example. The JSON command prints `{"diagnostics":[],"schema_version":"0.1"}`. Diagnostics for invalid sources include file locations, stable codes, and related locations when applicable. See the [diagnostic contract](docs/diagnostics-spec.md) for exit codes and output channels.
 
+For a model that exceeds the default normalization budget, use `ontoc check SOURCE --normalization-budget N` to set a positive limit for that invocation. See the [IR specification](docs/ir-spec.md#normalization-budget) for what the budget counts.
+
 For developer inspection, the internal Python API `ontoc.frontend.check_file(Path(...))` returns a result with verified IR, provenance, and diagnostics. `ontoc.ir.canonical_json` and `ontoc.ir.semantic_hash` inspect the semantic IR. The [reviewed golden fixture](tests/fixtures/enterprise.ir.json) is checked byte for byte against the enterprise example.
 
 ## Development

@@ -19,6 +19,7 @@ type Code = Literal[
     "ONT205",
     "ONT206",
     "ONT207",
+    "ONT208",
     "ONT301",
     "ONT302",
     "ONT303",

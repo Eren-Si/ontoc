@@ -33,6 +33,7 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 | `ONT205` | Invalid cardinality or weakened inherited constraint | error |
 | `ONT206` | Invalid enum definition, use, or inherited enum replacement | error |
 | `ONT207` | Constraint outside the declared domain | error |
+| `ONT208` | Normalization work budget exceeded | error |
 | `ONT301` | Target does not support this occurrence | info |
 | `ONT302` | Target emits a documented projection | info |
 | `ONT303` | No selected target fully covers this occurrence | error, or warning with explicit omission opt-in |
@@ -43,6 +44,8 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 Target capability diagnostics include `details.capability`, `details.subject` as an ordered array of one or two expanded IRIs, and `details.supporting_targets` as a sorted array of target IDs. Use the class and property pair for an effective constraint. `ONT301` and `ONT302` name the analyzed target in the top-level field, with `details.reason` explaining why the item is uncovered or projected for that target. `ONT303` has null target and adds `details.selected_targets`. For example, Python projects `validation.reference` for Employee/assignedTo onto a string. In a build also selecting SHACL, the `ONT302` diagnostic identifies Python and lists SHACL as a supporting target.
 
 ## Output and failures
+
+`ONT208` is reported in the `normalize` stage with exit code 1. Its details contain `budget`, `used` before the rejected operation, `requested` for that operation, and `resource` (`constraint_slots` or `related_locations`). The location identifies the class or constraint at which normalization stopped. Earlier diagnostics are retained. A budget failure produces no IR or provenance.
 
 Sort by display path, source start position, code, target, capability, subject tuple, then canonical serialized diagnostic as a final tiebreaker. Use empty strings, zero positions, and empty tuples for missing sort keys. Emit one diagnostic per distinct condition at that location and continue analysis where downstream facts remain reliable. Stop stages that depend on failed prerequisites, and suppress cascades for unresolved symbols.
 

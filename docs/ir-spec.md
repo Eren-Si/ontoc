@@ -26,6 +26,14 @@ Keep a separate provenance sidecar keyed by stable semantic locations, including
 
 The verifier rejects unknown IR versions, duplicate identities, unresolved or wrongly typed references, invalid bounds, invalid enums, and inherited entries that are missing or weaker than their parent entries. A user error must prevent construction of a usable IR. A verified source followed by invalid IR is a compiler failure.
 
+### Normalization budget
+
+The frontend defaults to 100,000 work units per source. Use `ontoc check SOURCE --normalization-budget N` or the keyword `normalization_budget=N` on the internal `check_file` and `check_source` APIs to set a positive integer limit.
+
+One unit is charged for each candidate class/property slot before materializing that class's effective constraints. A redeclared property shares its inherited slot. One unit is also charged per related-location entry copied into a provenance history, into the final provenance sidecar, or into a refinement diagnostic. Repeated copies count separately. Wide inheritance amplifies the number of slots, and deep redeclarations can amplify related locations even with few slots.
+
+When a charge would exceed the limit, normalization stops with `ONT208` and returns no IR or sidecar. The limit controls normalization work. It is not a byte or elapsed-time cap and does not change the meaning, provenance, or canonical bytes of a source that fits within the budget.
+
 ## Canonical representation
 
 For compiler hashing and fixtures, encode the semantic core as UTF-8 JSON without BOM, with a single final LF. Use compact separators, sorted ASCII member keys, literal Unicode string output (`ensure_ascii=False`), Unicode code-point ordering for sortable values, base-10 JSON integers, and JSON `null` for optional fields. Reject unpaired surrogates. Always include the fixed fields, even when optional values are null; arrays use the canonical record ordering above. No timestamps or absolute filesystem paths participate. Hash these bytes with SHA-256. The IR version and ontology version are independent.
