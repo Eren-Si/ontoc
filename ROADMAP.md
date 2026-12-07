@@ -8,15 +8,15 @@ Delivered the project scaffold, upstream research and licensing review, architec
 
 ### Phase 1A · Frontend and Semantic IR
 
-Fixtures, the strict YAML adapter, source-located AST, semantic analysis, normalization, provenance, independent IR verification, and canonical encoding. The source-only `ontoc check` exposes text and JSON diagnostics. Acceptance requires agreement with the reviewed enterprise fixture and deterministic output across hash seeds and equivalent source spellings.
+Delivered and reviewed. The source-only `ontoc check` exposes text and JSON diagnostics through independent IR verification. The enterprise fixture and determinism tests cover canonical encoding, inherited provenance, and normalization budgets.
 
 ### Phase 1B · Compiler Framework and OWL Backend
 
-Introduce target registration, capability analysis, and a thin OWL vertical slice. Verify the emitted RDF graph, source-located unsupported diagnostics, strict and explicit partial checks, and serializer byte stability. Exercise the driver internally so the full build CLI can follow in Phase 1D.
+Implemented. The internal driver verifies IR, registers targets, negotiates coverage, and collects artifacts in memory. OWL/Turtle is the first production backend. The enterprise example verifies the exact RDF graph, source-located strict and partial diagnostics, and stable bytes. See the [compiler contract](docs/compiler-spec.md).
 
 ### Phase 1C · SHACL and Python Backends
 
-Validate synthetic conforming and failing RDF instances with pySHACL, including inherited constraints, object ranges, datatypes, counts, and enums. Import generated Pydantic models and test missing, null, wrongly typed, repeated, extra, and out-of-enum values, reserved names, and collisions. Verify coverage of the three-artifact bundle.
+Pending Phase 1B review. Validate synthetic conforming and failing RDF instances with pySHACL, including inherited constraints, object ranges, datatypes, counts, and enums. Import generated Pydantic models and test missing, null, wrongly typed, repeated, extra, and out-of-enum values, reserved names, and collisions. Verify coverage of the three-artifact bundle.
 
 ### Phase 1D · Complete CLI and Reproducible Build System
 

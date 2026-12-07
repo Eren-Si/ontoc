@@ -1,0 +1,19 @@
+@prefix ent: <https://example.org/enterprise#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/enterprise/ontology> a owl:Ontology ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:label "Example enterprise" ;
+    rdfs:comment "A synthetic model of employees and departments." .
+
+ent:Department a owl:Class .
+ent:Employee a owl:Class ; rdfs:subClassOf ent:Person .
+ent:Person a owl:Class ; rdfs:label "Person" .
+
+ent:assignedTo a owl:ObjectProperty ; rdfs:domain ent:Employee ; rdfs:range ent:Department .
+ent:displayName a owl:DatatypeProperty ; rdfs:range xsd:string .
+ent:employmentStatus a owl:DatatypeProperty ; rdfs:domain ent:Employee ; rdfs:range xsd:string .
+ent:isManager a owl:DatatypeProperty ; rdfs:domain ent:Employee ; rdfs:range xsd:boolean .
+ent:yearsOfService a owl:DatatypeProperty ; rdfs:domain ent:Employee ; rdfs:range xsd:integer .

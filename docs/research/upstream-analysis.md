@@ -54,3 +54,11 @@ The [source specification](../language-spec.md#phase-1a-implementation-limits) r
 | types-PyYAML | 6.0.12.20261206 | Apache-2.0. Development-only typing stubs. [Package metadata](https://pypi.org/project/types-PyYAML/6.0.12.20261206/) |
 
 The resolved CLI dependencies include the following MIT packages: annotated-doc 0.0.7, annotated-types 0.8.0, Markdown-It-Py 4.3.0, mdurl 0.1.2, Pydantic 2.14.4, pydantic-core 2.50.5, Rich 15.0.0, and typing-inspection 0.4.5. Shellingham 1.5.4 uses ISC, and the Windows-only Colorama 0.4.6 uses BSD-3-Clause. These packages remain separate distributions. The OntoC wheel contains OntoC code and declares its direct requirements. Retain upstream notices when redistributing dependency distributions. [Typer dependency declaration](https://pypi.org/project/typer/0.29.3/) · [mdurl license](https://github.com/executablebooks/mdurl/blob/master/LICENSE)
+
+## Phase 1B RDF serialization and dependencies
+
+The experiment loaded the reviewed enterprise graph with its fixture prefixes and copied the same triples into an unbound graph. With RDFLib 7.6.0, generic Turtle bytes differed between the graphs. The unbound graph also produced different Turtle bytes under hash seeds 0 and 23. Generic N-Triples bytes varied with triple insertion order, and both generic writers emitted literal NUL and other raw control characters in the annotation probe.
+
+The OWL backend reuses RDFLib graphs, terms, and vocabulary constants. Its small writer defines the byte contract for the allowed term types. It uses full IRIs, escapes plain annotation literals, and sorts rendered statements. The conformance suite uses RDFLib Turtle parsing and graph isomorphism separately from byte comparisons against a reviewed fixture. [RDFLib serializer API](https://rdflib.readthedocs.io/en/stable/apidocs/rdflib.plugins.serializers.nt/) · [Turtle grammar](https://www.w3.org/TR/turtle/#sec-grammar) · [N-Triples grammar](https://www.w3.org/TR/n-triples/#n-triples-grammar)
+
+The lock adds RDFLib 7.6.0 (BSD-3-Clause) and its transitive dependency pyparsing 3.3.3 (MIT). These remain separate dependency distributions. Retain their notices if redistributing them. [RDFLib 7.6.0 license](https://github.com/RDFLib/rdflib/blob/7.6.0/LICENSE) · [pyparsing license](https://github.com/pyparsing/pyparsing/blob/master/LICENSE)

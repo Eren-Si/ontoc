@@ -5,10 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
-from .ast import Located
 from .diagnostics import Location, Related
+
+if TYPE_CHECKING:
+    from .ast import Located
 
 type Entity = Literal["ontology", "class", "property", "enum", "constraint"]
 

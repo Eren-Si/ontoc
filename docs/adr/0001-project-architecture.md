@@ -1,6 +1,6 @@
 # ADR 0001 · Compiler architecture for OntoC
 
-**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1A implements the frontend and verified semantic IR.
+**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1B implements the internal compiler and first target.
 
 ## Context
 
@@ -26,4 +26,6 @@ OntoC owns a metamodel and a verifier. New backends share normalized facts and m
 
 The review accepted the ontology/validation split, the compiler stages, the provenance boundary, and explicit target capabilities. The implementation proceeds incrementally through the four milestones in the [roadmap](../../ROADMAP.md).
 
-Phase 1A selects the YAML event reader and its input limits, recorded in the [frontend notes](../research/upstream-analysis.md#phase-1a-yaml-spike-and-dependencies). Serializer byte stability, versioning of external IR, cross-platform publication, and later inference and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).
+Phase 1A selects the YAML event reader and its input limits. Phase 1B selects an explicit target registry and an all-or-nothing in-memory result. The OWL backend uses RDFLib graph terms and a sorted Turtle subset with complete IRIs and escaped plain literals. These choices preserve the IR boundary and separate semantic equivalence from byte reproducibility. [Frontend and serialization experiments](../research/upstream-analysis.md)
+
+External IR versioning, deterministic blank-node handling for later targets, cross-platform publication, inference, and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).

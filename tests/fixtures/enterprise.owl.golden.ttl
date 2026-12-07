@@ -1,0 +1,23 @@
+<https://example.org/enterprise#Department> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/enterprise#Employee> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/enterprise#Employee> <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://example.org/enterprise#Person> .
+<https://example.org/enterprise#Person> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Class> .
+<https://example.org/enterprise#Person> <http://www.w3.org/2000/01/rdf-schema#label> "Person" .
+<https://example.org/enterprise#assignedTo> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#ObjectProperty> .
+<https://example.org/enterprise#assignedTo> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/enterprise#Employee> .
+<https://example.org/enterprise#assignedTo> <http://www.w3.org/2000/01/rdf-schema#range> <https://example.org/enterprise#Department> .
+<https://example.org/enterprise#displayName> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/enterprise#displayName> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/enterprise#employmentStatus> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/enterprise#employmentStatus> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/enterprise#Employee> .
+<https://example.org/enterprise#employmentStatus> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#string> .
+<https://example.org/enterprise#isManager> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/enterprise#isManager> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/enterprise#Employee> .
+<https://example.org/enterprise#isManager> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#boolean> .
+<https://example.org/enterprise#yearsOfService> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#DatatypeProperty> .
+<https://example.org/enterprise#yearsOfService> <http://www.w3.org/2000/01/rdf-schema#domain> <https://example.org/enterprise#Employee> .
+<https://example.org/enterprise#yearsOfService> <http://www.w3.org/2000/01/rdf-schema#range> <http://www.w3.org/2001/XMLSchema#integer> .
+<https://example.org/enterprise/ontology> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://www.w3.org/2002/07/owl#Ontology> .
+<https://example.org/enterprise/ontology> <http://www.w3.org/2000/01/rdf-schema#comment> "A synthetic model of employees and departments." .
+<https://example.org/enterprise/ontology> <http://www.w3.org/2000/01/rdf-schema#label> "Example enterprise" .
+<https://example.org/enterprise/ontology> <http://www.w3.org/2002/07/owl#versionInfo> "0.1.0" .

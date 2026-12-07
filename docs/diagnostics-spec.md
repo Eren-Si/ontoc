@@ -1,6 +1,6 @@
 # Diagnostic contract
 
-A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve. Phase 1A implements input, parser, analyzer, normalization, and internal-failure reporting.
+A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve. The frontend reports source diagnostics. The Phase 1B driver reports target coverage, emission failures, and internal failures.
 
 ## Fields
 
@@ -36,12 +36,16 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 | `ONT208` | Normalization work budget exceeded | error |
 | `ONT301` | Target does not support this occurrence | info |
 | `ONT302` | Target emits a documented projection | info |
-| `ONT303` | No selected target fully covers this occurrence | error, or warning with explicit omission opt-in |
+| `ONT303` | Uncovered occurrence, or invalid target selection | error, or warning for an uncovered occurrence with explicit omission opt-in |
 | `ONT304` | Generated name is invalid, reserved, or collides | error |
 | `ONT401` | Backend emission or output publication failure | error |
 | `ONT900` | Internal invariant failure | error |
 
 Target capability diagnostics include `details.capability`, `details.subject` as an ordered array of one or two expanded IRIs, and `details.supporting_targets` as a sorted array of target IDs. Use the class and property pair for an effective constraint. `ONT301` and `ONT302` name the analyzed target in the top-level field, with `details.reason` explaining why the item is uncovered or projected for that target. `ONT303` has null target and adds `details.selected_targets`. For example, Python projects `validation.reference` for Employee/assignedTo onto a string. In a build also selecting SHACL, the `ONT302` diagnostic identifies Python and lists SHACL as a supporting target.
+
+An invalid selection is an `ONT303` error at the target stage. This selection-level variant has null target and location and supplies `details.reason` (`unknown_target` or `empty_selection`), sorted `details.selected_targets`, and sorted `details.unknown_targets`. Occurrence-level details apply once selection succeeds.
+
+The driver looks up locations in the optional provenance sidecar. An inherited count diagnostic points to the contributing minimum when it is positive, or to the finite maximum otherwise. Reference and datatype diagnostics point to the constraint property key, and enum diagnostics point to the enum reference. Related provenance travels with the primary location. Missing provenance yields a null location.
 
 ## Output and failures
 

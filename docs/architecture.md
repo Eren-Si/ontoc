@@ -1,6 +1,6 @@
 # OntoC architecture
 
-**Status** · Accepted in ADR 0001. Phase 1A implements the pipeline through IR verification and canonical serialization. Later milestones cover the target stages.
+**Status** · Accepted in ADR 0001. Phase 1B implements the internal target stages and OWL/Turtle emission.
 
 ## Compiler boundaries
 
@@ -17,9 +17,9 @@ YAML source → Parser → Abstract Syntax Model → Semantic Analyzer
 | Normalization | Expand inherited constraints, eliminate source sugar, establish canonical ordering, and verify the immutable IR. Return the semantic core and provenance sidecar. |
 | Target capability analysis | Compare capability occurrences with selected backends and prepare names and coverage results before emission. |
 | Backends | Lower verified IR to native artifacts and return their bytes. RDFLib objects and Pydantic code belong in their adapters. |
-| Driver | Orchestrate stages, report structured diagnostics, stage artifacts, and publish the complete bundle. |
+| Driver | Verify semantic IR, negotiate coverage, report structured diagnostics, and collect artifacts in memory. Phase 1D covers publication. |
 
-Keep these boundaries within one Python package. Phase 1A uses PyYAML events with explicit scalar resolution and duplicate-key checks, typed source records, a plain immutable Python IR, and Typer for command arguments. Later target milestones use RDFLib for RDF construction, pySHACL for conformance tests, and Pydantic v2 for generated model tests. Evaluate Jinja2 after the Python lowering prototype. The repository uses uv, Pytest, Ruff, Mypy, and GitHub Actions for development and CI.
+Keep these boundaries within one Python package. Phase 1A uses PyYAML events with explicit scalar resolution and duplicate-key checks, typed source records, a plain immutable Python IR, and Typer for command arguments. Phase 1B uses RDFLib for RDF graph construction and conformance tests. The registry contains the OWL backend and accepts explicitly supplied test targets. Later milestones use pySHACL and Pydantic v2 for backend conformance. Evaluate Jinja2 after the Python lowering prototype. The repository uses uv, Pytest, Ruff, Mypy, and GitHub Actions for development and CI.
 
 ## Metamodel and IR
 
@@ -27,7 +27,7 @@ One ontology owns metadata, a namespace table, named classes and properties, and
 
 The IR stores expanded identifiers, asserted parent links, tagged ranges, and effective class/property constraints. This keeps lookup and inheritance work in the compiler front end. The provenance sidecar carries source context for diagnostics. Canonical ordering and hashing give version control and lifecycle tools a stable basis for semantic comparisons. See [IR specification](ir-spec.md).
 
-For example, the enterprise Employee inherits the single required displayName from Person. Its assignedTo property entails the domain Employee and range Department in OWL. The employee shape checks that one value exists and is an IRI for a Department. A generated Python model checks for one reference string and reports the limits of its projection.
+For example, the enterprise Employee inherits the single required displayName from Person. Its assignedTo property entails the domain Employee and range Department in OWL. The planned employee shape checks that one value exists and is an IRI for a Department. The planned Python model projects that reference as one string and reports its coverage limits.
 
 ## Alternatives and risks
 
