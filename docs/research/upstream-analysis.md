@@ -73,7 +73,7 @@ Pydantic 2.14.4 and pydantic-core 2.50.5 (MIT) were already locked through Typer
 
 ## Phase 1D publication and resource measurements
 
-The publisher uses the native Windows and Unix implementations of filelock 3.32.7 under its MIT license. The current wheel declares that version as the lower bound for the lock options used by OntoC. Native locking is required, the lock marker stays in place, and the code does not copy upstream implementation. Platform opt-ins and the stable lock file are explicit. [filelock documentation](https://py-filelock.readthedocs.io/en/latest/) · [MIT license at 3.32.7](https://github.com/tox-dev/filelock/blob/3.32.7/LICENSE)
+Phase 1D used the native Windows and Unix implementations of filelock 3.32.7 under its MIT license. The Phase 1D wheel declared that version as the lower bound for its lock options. Native locking is required, the lock marker stays in place, and the code does not copy upstream implementation. Platform opt-ins and the stable lock file are explicit. [filelock documentation](https://py-filelock.readthedocs.io/en/latest/) · [MIT license at 3.32.7](https://github.com/tox-dev/filelock/blob/3.32.7/LICENSE)
 
 The standard-library temporary directory, hashing and directory rename primitives stage and publish locally. Directory rename on POSIX can replace an empty destination directory, so OntoC coordinates cooperating writers and checks the target before committing. [Python os.rename](https://docs.python.org/3.12/library/os.html#os.rename)
 

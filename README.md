@@ -15,7 +15,9 @@ uv tool install --python 3.12 .
 ontoc --version
 ~~~
 
-Save this standalone ontology as `ontology.yaml`, or use [the checked-in copy](examples/minimal/ontology.yaml).
+If your shell cannot find `ontoc` after installation, run `uv tool update-shell` and open a new shell.
+
+Save this standalone ontology as `ontology.yaml`, or use [the checked-in copy](https://github.com/Eren-Si/ontoc/blob/main/examples/minimal/ontology.yaml).
 
 ~~~yaml
 language: "0.1"
@@ -68,6 +70,14 @@ demo:displayName rdfs:domain demo:Person .
    sh:property [ sh:path demo:displayName ; sh:minCount 1 ; sh:maxCount 1 ] .
 ~~~
 
+The generated Python class uses strict Pydantic fields.
+
+~~~python
+class Person(_ontoc_pydantic.BaseModel):
+    model_config = _ontoc_pydantic.ConfigDict(strict=True, extra="allow")
+    displayName: _ontoc_builtins.str
+~~~
+
 With Pydantic installed, run this from the output directory.
 
 ~~~python
@@ -89,8 +99,8 @@ Identical source bytes, OntoC version, locked dependencies, and build options pr
 
 The YAML language supports metadata, namespaces, classes with single inheritance, primitive and object property ranges, domain, required values, cardinality, and string enumerations. OntoC emits a bounded OWL subset and SHACL Core shapes. The Python target maps effective constraints to Pydantic records and cannot verify RDF class membership for a reference. Generated models use Python 3.12+ and Pydantic >=2.12.5,<3. Imports, inference, reasoning services, automatic generation, and Agent execution are outside this release's scope.
 
-- [Getting started](docs/getting-started.md) and [CLI reference](docs/cli.md)
-- [Language](docs/language-spec.md), [target mappings](docs/compiler-spec.md#backend-mappings), [manifest](docs/manifest-spec.md), and [diagnostics](docs/diagnostics-spec.md)
-- [Architecture and specifications](docs/README.md), [changelog](CHANGELOG.md), and [contributing](CONTRIBUTING.md)
+- [Getting started](https://github.com/Eren-Si/ontoc/blob/main/docs/getting-started.md) and [CLI reference](https://github.com/Eren-Si/ontoc/blob/main/docs/cli.md)
+- [Language](https://github.com/Eren-Si/ontoc/blob/main/docs/language-spec.md), [target mappings](https://github.com/Eren-Si/ontoc/blob/main/docs/compiler-spec.md#backend-mappings), [manifest](https://github.com/Eren-Si/ontoc/blob/main/docs/manifest-spec.md), and [diagnostics](https://github.com/Eren-Si/ontoc/blob/main/docs/diagnostics-spec.md)
+- [Architecture and specifications](https://github.com/Eren-Si/ontoc/blob/main/docs/README.md), [changelog](https://github.com/Eren-Si/ontoc/blob/main/CHANGELOG.md), and [contributing](https://github.com/Eren-Si/ontoc/blob/main/CONTRIBUTING.md)
 
-OntoC uses the [MIT license](LICENSE).
+OntoC uses the [MIT license](https://github.com/Eren-Si/ontoc/blob/main/LICENSE).
