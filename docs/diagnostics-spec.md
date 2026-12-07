@@ -1,0 +1,59 @@
+# Diagnostic contract
+
+Status is draft. A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve.
+
+## Fields
+
+| Field | Type and meaning |
+| --- | --- |
+| `code` | Registered string, unique to a diagnostic condition |
+| `severity` | `error`, `warning`, or `info` |
+| `stage` | `input`, `parse`, `analyze`, `normalize`, `target`, `emit`, or `publish` |
+| `message` | Human-readable summary of the condition |
+| `location` | Object with input display path, optional JSON Pointer into source, and optional span. Null when no location is available |
+| `related` | Array of location/message pairs |
+| `target` | Target ID for target-specific results, otherwise null |
+| `details` | JSON object with structured context |
+
+Source spans have one-based lines and Unicode code-point columns, with inclusive start and exclusive end. Positions are taken after decoding UTF-8. Use the caller's display path with forward slashes and no machine-specific path expansion. Pointers use RFC 6901 escaping, with empty string denoting the root. A duplicate key's second occurrence is primary, and the earlier occurrence is related. For inherited bounds, include the contributing parent's span.
+
+## Initial registry
+
+| Code | Condition | Severity |
+| --- | --- | --- |
+| `ONT001` | Input file or encoding failure | error |
+| `ONT101` | Invalid YAML or disallowed YAML construct | error |
+| `ONT102` | Duplicate mapping key | error |
+| `ONT103` | Missing or unknown field, or wrong field type | error |
+| `ONT104` | Unsupported source-language version | error |
+| `ONT201` | Invalid or reserved identifier or namespace | error |
+| `ONT202` | Duplicate expanded identifier | error |
+| `ONT203` | Unknown prefix, unresolved reference, or wrong reference kind | error |
+| `ONT204` | Inheritance cycle | error |
+| `ONT205` | Invalid cardinality or weakened inherited constraint | error |
+| `ONT206` | Invalid enum definition or use | error |
+| `ONT207` | Constraint outside the declared domain | error |
+| `ONT301` | Target does not support this occurrence | info |
+| `ONT302` | Target emits a documented projection | info |
+| `ONT303` | No selected target fully covers this occurrence | error, or warning with explicit omission opt-in |
+| `ONT304` | Generated name is invalid, reserved, or collides | error |
+| `ONT401` | Backend emission or output publication failure | error |
+| `ONT900` | Internal invariant failure | error |
+
+Target capability diagnostics include `details.capability`, `details.subject` as an ordered array of one or two expanded IRIs, and `details.supporting_targets` as a sorted array of target IDs. Use the class and property pair for an effective constraint. `ONT301` and `ONT302` name the analyzed target in the top-level field, with `details.reason` explaining why the item is uncovered or projected for that target. `ONT303` has null target and adds `details.selected_targets`. For example, Python projects `validation.reference` for Employee/assignedTo onto a string. In a build also selecting SHACL, the `ONT302` diagnostic identifies Python and lists SHACL as a supporting target.
+
+## Output and failures
+
+Sort by display path, source start position, code, target, capability, subject tuple, then canonical serialized diagnostic as a final tiebreaker. Use empty strings, zero positions, and empty tuples for missing sort keys. Emit one diagnostic per distinct condition at that location and continue analysis where downstream facts remain reliable. Stop stages that depend on failed prerequisites, and suppress cascades for unresolved symbols.
+
+Text mode writes diagnostics to stderr in the form `path:line:column: severity CODE: message`, using only available location components. JSON mode writes one UTF-8 object to stdout, with `schema_version: "0.1"` and a `diagnostics` array, including an empty array on clean success. Normal text summaries are suppressed in JSON mode. Typer usage failures before source processing are outside the versioned JSON contract.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Requested operation succeeded, optionally with warnings or information |
+| 1 | Source, target capability, or target naming error |
+| 2 | CLI usage error |
+| 3 | Input I/O, emission, or publication failure |
+| 4 | Internal compiler invariant failure |
+
+Decode errors use exit 1. Uncaught implementation errors are translated into a generic `ONT900` at the command boundary while preserving the cause in debug logs. Keep stack traces and library-specific exception formats out of the public diagnostic contract.

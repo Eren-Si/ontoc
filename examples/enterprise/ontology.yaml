@@ -1,0 +1,57 @@
+language: "0.1"
+ontology:
+  iri: "https://example.org/enterprise/ontology"
+  version: "0.1.0"
+  title: "Example enterprise"
+  description: "A synthetic model of employees and departments."
+namespaces:
+  ent: "https://example.org/enterprise#"
+classes:
+  ent:Person:
+    label: "Person"
+    constraints:
+      ent:displayName:
+        required: true
+        max: 1
+  ent:Department:
+    constraints:
+      ent:displayName:
+        min: 1
+        max: 1
+  ent:Employee:
+    extends: ent:Person
+    constraints:
+      ent:assignedTo:
+        min: 1
+        max: 1
+      ent:employmentStatus:
+        required: true
+        max: 1
+        enum: ent:EmploymentStatus
+      ent:yearsOfService:
+        max: 1
+      ent:isManager:
+        max: 1
+properties:
+  ent:displayName:
+    kind: data
+    range: string
+  ent:assignedTo:
+    kind: object
+    domain: ent:Employee
+    range: ent:Department
+  ent:employmentStatus:
+    kind: data
+    domain: ent:Employee
+    range: string
+  ent:yearsOfService:
+    kind: data
+    domain: ent:Employee
+    range: integer
+  ent:isManager:
+    kind: data
+    domain: ent:Employee
+    range: boolean
+enums:
+  ent:EmploymentStatus:
+    values: ["active", "on-leave", "former"]
