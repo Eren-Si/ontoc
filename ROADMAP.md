@@ -12,15 +12,15 @@ Delivered and reviewed. The source-only `ontoc check` exposes text and JSON diag
 
 ### Phase 1B · Compiler Framework and OWL Backend
 
-Implemented. The internal driver verifies IR, registers targets, negotiates coverage, and collects artifacts in memory. OWL/Turtle is the first production backend. The enterprise example verifies the exact RDF graph, source-located strict and partial diagnostics, and stable bytes. See the [compiler contract](docs/compiler-spec.md).
+Delivered and reviewed. The internal driver verifies IR, registers targets, negotiates coverage, and collects artifacts in memory. The OWL enterprise example verifies the exact RDF graph, source-located strict and partial diagnostics, and stable bytes. See the [compiler contract](docs/compiler-spec.md).
 
 ### Phase 1C · SHACL and Python Backends
 
-Pending Phase 1B review. Validate synthetic conforming and failing RDF instances with pySHACL, including inherited constraints, object ranges, datatypes, counts, and enums. Import generated Pydantic models and test missing, null, wrongly typed, repeated, extra, and out-of-enum values, reserved names, and collisions. Verify coverage of the three-artifact bundle.
+Implemented. The SHACL backend and local pySHACL adapter validate RDF fixtures, including inherited checks and distinct numeric lexical forms. Python preflight verifies generated identifiers and the generated Pydantic models validate strict records. The three-target enterprise example achieves complete coverage and verifies the independently reviewed artifacts.
 
 ### Phase 1D · Complete CLI and Reproducible Build System
 
-Complete the target-aware CLI, manifest, and publication flow. Verify build isolation, output-path conflicts, staged failure, and concurrent publication. Exercise byte reproducibility and RDF graph equivalence with repeated runs across supported environments. Finish the usage examples against the implemented commands.
+Pending Phase 1C review. Complete the target-aware CLI, manifest, and publication flow. Verify build isolation, output-path conflicts, staged failure, and concurrent publication. Exercise byte reproducibility and RDF graph equivalence with repeated runs across supported environments. Finish the usage examples against the implemented commands.
 
 Phase 1 is complete when the full bundle builds from the checked-in example without uncovered capability errors, the negative and reproducibility fixtures pass, and each supported mapping and known projection is documented. Any compatibility claim must have a corresponding conformance test.
 

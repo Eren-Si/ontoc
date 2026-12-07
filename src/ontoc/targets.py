@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 
 from .capabilities import Assessment, Capability, Classification, Decision, Occurrence
+from .diagnostics import Diagnostic
 from .ir import OntologyIR
+from .provenance import Provenance
 
 _TARGET_ID = re.compile(r"[a-z][a-z0-9_-]*")
 _COVERAGE = {
@@ -28,6 +30,7 @@ class Artifact:
 
 type Analyze = Callable[[OntologyIR, Occurrence], Decision | None]
 type Emit = Callable[[OntologyIR, tuple[Assessment, ...]], tuple[Artifact, ...]]
+type Preflight = Callable[[OntologyIR, Provenance | None], tuple[Diagnostic, ...]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +40,7 @@ class Target:
     capabilities: Mapping[Capability, Decision]
     emit: Emit
     analyze: Analyze | None = None
+    preflight: Preflight | None = None
 
     def __post_init__(self) -> None:
         if (

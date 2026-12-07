@@ -2,3 +2,4 @@
 *.json text eol=lf
 *.yaml text eol=lf
 *.ttl text eol=lf
+*.golden text eol=lf

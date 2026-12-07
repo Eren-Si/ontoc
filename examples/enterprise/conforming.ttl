@@ -1,0 +1,15 @@
+@prefix ent: <https://example.org/enterprise#> .
+@prefix ex: <https://example.org/records#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:StaffRole rdfs:subClassOf ent:Employee .
+ex:Division rdfs:subClassOf ent:Department .
+
+ex:alex a ex:StaffRole ;
+    ent:displayName "Alex" ;
+    ent:assignedTo ex:operations ;
+    ent:employmentStatus "active" ;
+    ex:unmodeledNote "The shapes permit this extra property." .
+
+ex:operations a ex:Division ;
+    ent:displayName "Operations" .

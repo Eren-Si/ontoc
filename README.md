@@ -1,8 +1,8 @@
 # OntoC
 
-OntoC is an open-source project for developing ontologies as versioned, testable source code. Its first compiler backend emits the formal ontology layer as OWL in Turtle. SHACL shapes and Python/Pydantic models are planned targets.
+OntoC is an open-source project for developing ontologies as versioned, testable source code. The internal compiler emits OWL in Turtle, SHACL Core shapes, and Python/Pydantic models.
 
-**Status** · Phase 1B provides the internal compiler, capability negotiation, and deterministic OWL/Turtle output. The CLI currently validates source files.
+**Status** · Phase 1C provides all three in-memory backends and target preflight. The CLI currently validates source files.
 
 In the [enterprise example](examples/enterprise/ontology.yaml), the domain and range of `assignedTo` describe the types entailed by an assignment in OWL. A separate `min: 1` constraint requires a value when an employee record is validated. The target mappings are documented in the [compiler specification](docs/compiler-spec.md).
 
@@ -27,6 +27,14 @@ uv run --locked python examples/enterprise/compile_owl.py
 ```
 
 The [Python example](examples/enterprise/compile_owl.py) calls `compile_ir` with the verified IR and provenance. Strict OWL-only compilation reports 15 uncovered validation occurrences. Explicit omissions turn those errors into warnings and allow compilation. The script sends both JSON reports to stderr and the generated Turtle to stdout. The bytes are tested against the [reviewed Turtle fixture](tests/fixtures/enterprise.owl.golden.ttl).
+
+## Compile and validate all three enterprise artifacts
+
+```sh
+uv run --locked python examples/enterprise/compile_enterprise.py
+```
+
+The [integration example](examples/enterprise/compile_enterprise.py) compiles all three targets in strict mode, validates two local RDF fixture graphs with pySHACL, and loads the generated Pydantic models to check application records. OWL and SHACL cover all 35 enterprise occurrences together. Python reports the record-level projections separately. The script prints coverage and validation results while keeping artifacts in memory.
 
 ## Development
 

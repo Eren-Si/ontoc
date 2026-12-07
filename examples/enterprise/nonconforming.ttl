@@ -1,0 +1,10 @@
+@prefix ent: <https://example.org/enterprise#> .
+@prefix ex: <https://example.org/records#> .
+
+ex:alex a ent:Employee ;
+    ent:assignedTo ex:untypedDepartment ;
+    ent:employmentStatus "unknown" ;
+    ent:isManager "true" ;
+    ent:yearsOfService 01, 1 .
+
+ex:untypedDepartment ent:displayName "Operations" .

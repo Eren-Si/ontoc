@@ -5,6 +5,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from .backends.owl import OWL_TARGET
+from .backends.python import PYTHON_TARGET
+from .backends.shacl import SHACL_TARGET
 from .capabilities import (
     Assessment,
     Capability,
@@ -18,7 +20,7 @@ from .provenance import Entity, Origin, Provenance, SemanticLocation
 from .targets import Artifact, Target, TargetRegistry
 
 logger = logging.getLogger(__name__)
-_DEFAULT_REGISTRY = TargetRegistry(OWL_TARGET)
+_DEFAULT_REGISTRY = TargetRegistry(OWL_TARGET, PYTHON_TARGET, SHACL_TARGET)
 _FORMAL_LOCATIONS: dict[Capability, tuple[Entity, str]] = {
     Capability.CLASS: ("class", "iri"),
     Capability.SUBCLASS: ("class", "parent_iri"),
@@ -176,6 +178,26 @@ def compile_ir(
             ),
         )
 
+    diagnostics: list[Diagnostic] = []
+    for target in targets:
+        if target.preflight is not None:
+            try:
+                diagnostics.extend(target.preflight(ir, provenance))
+            except Exception:
+                logger.debug(
+                    "Target preflight failed for %s.", target.target_id, exc_info=True
+                )
+                diagnostics.append(
+                    Diagnostic(
+                        "ONT900",
+                        "target",
+                        "Target preflight failed.",
+                        target=target.target_id,
+                    )
+                )
+    if any(item.severity == "error" for item in diagnostics):
+        return CompilationResult((), (), sort_diagnostics(diagnostics))
+
     occurrences = extract_occurrences(ir)
     target_assessments = []
     for target in targets:
@@ -205,7 +227,6 @@ def compile_ir(
         if rule.minimum > 0
     }
     assessments: list[Assessment] = []
-    diagnostics: list[Diagnostic] = []
     for row in zip(*target_assessments, strict=True):
         assessments.extend(row)
         origin = _origin(row[0].occurrence, provenance, positive_minima)

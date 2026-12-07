@@ -1,0 +1,37 @@
+@prefix ent: <https://example.org/enterprise#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+[] a sh:NodeShape ;
+    sh:targetClass ent:Department ;
+    sh:property [
+        a sh:PropertyShape ; sh:path ent:displayName ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1
+    ] .
+
+[] a sh:NodeShape ;
+    sh:targetClass ent:Employee ;
+    sh:property [
+        a sh:PropertyShape ; sh:path ent:assignedTo ;
+        sh:nodeKind sh:IRI ; sh:class ent:Department ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        a sh:PropertyShape ; sh:path ent:displayName ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1
+    ], [
+        a sh:PropertyShape ; sh:path ent:employmentStatus ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+        sh:in ("active"^^xsd:string "former"^^xsd:string "on-leave"^^xsd:string)
+    ], [
+        a sh:PropertyShape ; sh:path ent:isManager ;
+        sh:datatype xsd:boolean ; sh:maxCount 1
+    ], [
+        a sh:PropertyShape ; sh:path ent:yearsOfService ;
+        sh:datatype xsd:integer ; sh:maxCount 1
+    ] .
+
+[] a sh:NodeShape ;
+    sh:targetClass ent:Person ;
+    sh:property [
+        a sh:PropertyShape ; sh:path ent:displayName ;
+        sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1
+    ] .

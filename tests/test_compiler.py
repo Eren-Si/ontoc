@@ -188,7 +188,12 @@ def test_registry_and_target_selection_are_strict(
         TargetRegistry(OWL_TARGET, OWL_TARGET)
     with pytest.raises(ValueError, match="every known capability"):
         replace(OWL_TARGET, capabilities={})
-    result = compile_ir(ir, ["python", "owl", "shacl", "python"], allow_omissions=True)
+    result = compile_ir(
+        ir,
+        ["python", "owl", "shacl", "python"],
+        registry=TargetRegistry(OWL_TARGET),
+        allow_omissions=True,
+    )
     assert not result.succeeded and not result.artifacts and not result.assessments
     (diagnostic,) = result.diagnostics
     assert diagnostic.code == "ONT303" and diagnostic.severity == "error"

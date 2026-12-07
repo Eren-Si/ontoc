@@ -47,6 +47,8 @@ An invalid selection is an `ONT303` error at the target stage. This selection-le
 
 The driver looks up locations in the optional provenance sidecar. An inherited count diagnostic points to the contributing minimum when it is positive, or to the finite maximum otherwise. Reference and datatype diagnostics point to the constraint property key, and enum diagnostics point to the enum reference. Related provenance travels with the primary location. Missing provenance yields a null location.
 
+Python preflight reports `ONT304` at the target stage with target `python`. Details include `kind` (`model` or `field`), the derived `name`, expanded `subject` (class IRI or class/property pair), and `reason`. Reasons are `invalid_identifier`, `keyword`, `reserved_model_name`, `reserved_field_name`, `base_model_attribute`, and `collision`. A collision also supplies `conflicts_with`, identifying the first declaration in canonical IR order, and attaches its source location when available. Inherited fields keep the source location of the contributing property key and the related subclass context.
+
 ## Output and failures
 
 `ONT208` is reported in the `normalize` stage with exit code 1. Its details contain `budget`, `used` before the rejected operation, `requested` for that operation, and `resource` (`constraint_slots` or `related_locations`). The location identifies the class or constraint at which normalization stopped. Earlier diagnostics are retained. A budget failure produces no IR or provenance.

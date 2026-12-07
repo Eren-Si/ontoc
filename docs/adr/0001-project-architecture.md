@@ -1,6 +1,6 @@
 # ADR 0001 · Compiler architecture for OntoC
 
-**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1B implements the internal compiler and first target.
+**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1C implements the three internal targets.
 
 ## Context
 
@@ -28,4 +28,6 @@ The review accepted the ontology/validation split, the compiler stages, the prov
 
 Phase 1A selects the YAML event reader and its input limits. Phase 1B selects an explicit target registry and an all-or-nothing in-memory result. The OWL backend uses RDFLib graph terms and a sorted Turtle subset with complete IRIs and escaped plain literals. These choices preserve the IR boundary and separate semantic equivalence from byte reproducibility. [Frontend and serialization experiments](../research/upstream-analysis.md)
 
-External IR versioning, deterministic blank-node handling for later targets, cross-platform publication, inference, and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).
+Phase 1C adds target preflight for naming errors, extends the Turtle writer with deterministic shape and list nodes, and verifies the model projection with generated Pydantic classes. The preflight uses the provenance sidecar and runs before capability negotiation and emission. The driver retains the all-or-nothing in-memory result.
+
+External IR versioning, cross-platform publication, inference, and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).
