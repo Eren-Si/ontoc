@@ -1,6 +1,6 @@
 # OntoC source language 0.1
 
-Status is draft. Keywords below describe the proposed conformance contract. The [enterprise example](../examples/enterprise/ontology.yaml) exercises both semantic layers.
+Phase 1A implements this source contract. The [enterprise example](../examples/enterprise/ontology.yaml) exercises both semantic layers.
 
 ## Document and identifiers
 
@@ -16,6 +16,10 @@ Resolve unspecified YAML scalar types using the YAML 1.2 Core schema, then check
 - An angle-bracketed absolute HTTP(S) URI as a YAML string, such as `"<https://example.org/enterprise#Person>"`. The brackets delimit source spelling and are removed on resolution.
 
 HTTP(S) URI spellings use the ASCII RFC 3986 subset with lowercase scheme, a non-empty host, and no user info. Compare expanded identifiers as exact strings without case folding, percent decoding, or URI rewriting. User declarations and the ontology identifier must avoid the five reserved vocabulary namespaces. Each expanded identifier must be unique across the ontology identifier, classes, properties, and enums. References must resolve to declarations of the expected kind in this document. The primitive names below are reserved range tokens and do not require a namespace. See [RFC 3986](https://datatracker.ietf.org/doc/html/rfc3986).
+
+### Phase 1A implementation limits
+
+The parser accepts up to 1,048,576 source bytes, 64 nested node levels including the root, and 50,000 nodes including mapping keys. Crossing a limit produces `ONT101`. An explicit version directive, when supplied, must specify YAML 1.2. Tag directives are rejected with explicit tags. These limits apply to the source document. Materialization of inherited entries can grow beyond the source node count. See the [frontend spike](research/upstream-analysis.md#phase-1a-yaml-spike-and-dependencies).
 
 ## Metamodel
 
@@ -55,4 +59,4 @@ A class's `constraints` mapping specifies checks on instance values for the refe
 
 RDF validation counts distinct RDF value nodes for direct property paths and checks the declared RDF datatype or the relationship's IRI node kind and class membership. Python validates one explicit model at a time and counts scalar presence or list entries. The [compiler specification](compiler-spec.md) defines the effect of these different input models. Constraints leave other properties open. Missing required data can fail validation even while the OWL ontology is satisfiable.
 
-Custom datatypes, nullable values, multiple inheritance, qualified counts, computed defaults, complex property paths, rules, actions, database bindings, runtime execution, AI, automatic ontology generation, and visual modeling are outside this draft.
+Custom datatypes, nullable values, multiple inheritance, qualified counts, computed defaults, complex property paths, rules, actions, database bindings, runtime execution, AI, automatic ontology generation, and visual modeling are outside version 0.1.

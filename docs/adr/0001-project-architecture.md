@@ -1,6 +1,6 @@
 # ADR 0001 · Compiler architecture for OntoC
 
-**Status** · Proposed on 2026-12-07, pending Phase 0 review.
+**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1A implements the frontend and verified semantic IR.
 
 ## Context
 
@@ -22,4 +22,8 @@ Emit the documented OWL subset in Turtle, SHACL Core instance constraints, and a
 
 OntoC owns a metamodel and a verifier. New backends share normalized facts and must define their coverage explicitly. Single-target builds of mixed inputs may require a deliberate omission option. Output bytes and semantic differences become testable contracts. The cost is additional conformance testing, including different instance semantics across SHACL and Python, and explicit maintenance of each versioned boundary.
 
-Review the [architecture questions](../architecture.md#open-review-questions), [compiler mapping](../compiler-spec.md), and [upstream licensing](../research/upstream-analysis.md#upstream-license-review) before accepting this decision.
+## Review outcome and remaining decisions
+
+The review accepted the ontology/validation split, the compiler stages, the provenance boundary, and explicit target capabilities. The implementation proceeds incrementally through the four milestones in the [roadmap](../../ROADMAP.md).
+
+Phase 1A selects the YAML event reader and its input limits, recorded in the [frontend notes](../research/upstream-analysis.md#phase-1a-yaml-spike-and-dependencies). Serializer byte stability, versioning of external IR, cross-platform publication, and later inference and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).

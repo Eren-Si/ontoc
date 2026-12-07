@@ -31,3 +31,26 @@ OntoC owns the source contract, analyzer, normalization, verifier, IR, capabilit
 | Terraform | MPL-2.0 in tag v1.5.7. The current repository license uses Business Source License 1.1 with an additional use grant and a version-specific change date. | CLI behavior reference only. Do not copy or depend on Terraform implementation. [v1.5.7 license](https://github.com/hashicorp/terraform/blob/v1.5.7/LICENSE) · [Current repository license](https://github.com/hashicorp/terraform/blob/main/LICENSE) · [Licensing FAQ](https://www.hashicorp.com/en/license-faq) |
 
 Before introducing a dependency or asset, record its resolved version, origin, SPDX identifier where available, and any notice conditions. Verify redistributed dependencies and third-party fixtures separately from the license on OntoC source.
+
+## Phase 1A YAML spike and dependencies
+
+The spike compared `yaml.safe_load` results with the raw scalar parse events. The default loader recognizes YAML 1.1 scalar types. Its event API retains text, style, tags, anchors, and locations before object construction. The selected adapter uses `yaml.parse(..., Loader=yaml.SafeLoader)` only for scanner/parser events and applies YAML 1.2 Core scalar resolution before building the located AST. It can reject repeated keys before building a mapping, report both key locations, and enforce depth and node count before descending. No YAML constructors run. [PyYAML event API](https://pyyaml.org/wiki/PyYAMLDocumentation) · [YAML 1.2.2 Core schema](https://yaml.org/spec/1.2.2/#103-core-schema)
+
+| Plain scalar | Default PyYAML loader | YAML 1.2 Core used by OntoC |
+| --- | --- | --- |
+| `yes`, `on` | Boolean | String |
+| `2026-12-07` | Date | String |
+| `012` | Octal integer | Decimal integer. OntoC count syntax rejects the leading zero. |
+| `0o12` | String | Octal integer. OntoC count syntax accepts unsigned decimal only. |
+| `1e3` | String | Float |
+| `"true"`, `"null"` | String | String |
+
+The [source specification](../language-spec.md#phase-1a-implementation-limits) records the limits. The readiness test for a replacement parser would exercise Core scalar fixtures, byte limits, and location and syntax parity. The scanner and YAML event grammar currently come from PyYAML. Full YAML processor conformance is outside this adapter's scope.
+
+| Added dependency | Locked version | License and use |
+| --- | --- | --- |
+| PyYAML | 6.0.4 | MIT. Runtime scanner and parser events. [Package metadata](https://pypi.org/project/PyYAML/6.0.4/) |
+| Typer | 0.29.3 | MIT. Runtime CLI and `CliRunner` in tests. Its wheel includes Click-derived code and the BSD-3-Clause notice in `typer/_click/LICENSE.txt`. [Package metadata](https://pypi.org/project/typer/0.29.3/) |
+| types-PyYAML | 6.0.12.20261206 | Apache-2.0. Development-only typing stubs. [Package metadata](https://pypi.org/project/types-PyYAML/6.0.12.20261206/) |
+
+The resolved CLI dependencies include the following MIT packages: annotated-doc 0.0.7, annotated-types 0.8.0, Markdown-It-Py 4.3.0, mdurl 0.1.2, Pydantic 2.14.4, pydantic-core 2.50.5, Rich 15.0.0, and typing-inspection 0.4.5. Shellingham 1.5.4 uses ISC, and the Windows-only Colorama 0.4.6 uses BSD-3-Clause. These packages remain separate distributions. The OntoC wheel contains OntoC code and declares its direct requirements. Retain upstream notices when redistributing dependency distributions. [Typer dependency declaration](https://pypi.org/project/typer/0.29.3/) · [mdurl license](https://github.com/executablebooks/mdurl/blob/master/LICENSE)

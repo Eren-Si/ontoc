@@ -1,6 +1,6 @@
 # Compiler contract
 
-Status is draft. Phase 1 proposes two Typer commands. Both read a single local source file and report diagnostics. Standard I/O and target adapters are injected at the boundaries.
+Phase 1A implements `ontoc check SOURCE [--diagnostics text|json]` through IR verification. It reads a single local file, reports diagnostics, and defaults to text. The target-aware command surface below is scheduled for later milestones.
 
 ```text
 ontoc check SOURCE [--target owl|shacl|python ...] [--allow-omissions] [--diagnostics text|json]

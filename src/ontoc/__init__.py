@@ -1,1 +1,1 @@
-"""OntoC's Phase 0 package."""
+"""The OntoC ontology engineering toolkit."""

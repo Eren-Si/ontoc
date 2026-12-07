@@ -1,6 +1,6 @@
 # Ontology IR 0.1
 
-Status is draft. This contract describes a typed, immutable value model independent of source serialization and of any compiler target. Each backend consumes the same verified semantic core.
+Phase 1A implements this typed, immutable value model, independent of source serialization and compiler targets. Backend designs use the same verified semantic core.
 
 ## Records
 
@@ -34,4 +34,4 @@ Use the snake_case field names implied by the record table. Encode range as `{"k
 
 For the enterprise example, the effective Employee constraint on displayName has minimum 1, maximum 1, and a null enum IRI. Its semantic entry belongs to Employee, while its provenance points to Person's constraint. Prefix renaming and YAML map reordering preserve the semantic hash. A source byte digest can still change and serve a separate build provenance purpose.
 
-Phase 1 should use this encoding internally and in tests. External IR import and a cross-version interchange API require a separate compatibility decision.
+The frontend uses this encoding internally and in tests. External IR import and a cross-version interchange API require a separate compatibility decision.

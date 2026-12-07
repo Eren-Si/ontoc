@@ -1,0 +1,21 @@
+language: "0.1"
+ontology:
+  iri: https://example.org/model
+  version: "1.0.0"
+namespaces:
+  m: https://example.org/model#
+classes:
+  m:Parent:
+    constraints:
+      m:name:
+        required: true
+        max: 1
+  m:Child:
+    extends: m:Parent
+    constraints:
+      m:name:
+        min: 0
+properties:
+  m:name:
+    kind: data
+    range: string

@@ -1,0 +1,12 @@
+language: "0.1"
+ontology:
+  iri: https://example.org/model
+  version: "1.0.0"
+namespaces:
+  m: https://example.org/model#
+classes:
+  m:Thing: {}
+properties:
+  m:relationship:
+    kind: object
+    range: m:relationship

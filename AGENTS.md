@@ -6,3 +6,4 @@
 - Keep ontology axioms and instance constraints distinct. Record semantic coverage for every selected target and test unsupported cases.
 - Keep outputs deterministic and compilation offline. Use synthetic data and cite primary public references.
 - Use Python 3.12+ and uv. Run the checks in [CONTRIBUTING.md](CONTRIBUTING.md). Review upstream licenses before adding dependencies, fixtures, or code.
+- After completing and verifying a development task, commit its changes and push the working branch to the GitHub `origin`. Verify that the remote branch points to the pushed commit.

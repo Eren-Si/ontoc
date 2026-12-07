@@ -1,6 +1,6 @@
 # Diagnostic contract
 
-Status is draft. A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve.
+A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve. Phase 1A implements input, parser, analyzer, normalization, and internal-failure reporting.
 
 ## Fields
 
@@ -22,7 +22,7 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 | Code | Condition | Severity |
 | --- | --- | --- |
 | `ONT001` | Input file or encoding failure | error |
-| `ONT101` | Invalid YAML or disallowed YAML construct | error |
+| `ONT101` | Invalid YAML, disallowed YAML construct, or source parser limit | error |
 | `ONT102` | Duplicate mapping key | error |
 | `ONT103` | Missing or unknown field, or wrong field type | error |
 | `ONT104` | Unsupported source-language version | error |
@@ -31,7 +31,7 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 | `ONT203` | Unknown prefix, unresolved reference, or wrong reference kind | error |
 | `ONT204` | Inheritance cycle | error |
 | `ONT205` | Invalid cardinality or weakened inherited constraint | error |
-| `ONT206` | Invalid enum definition or use | error |
+| `ONT206` | Invalid enum definition, use, or inherited enum replacement | error |
 | `ONT207` | Constraint outside the declared domain | error |
 | `ONT301` | Target does not support this occurrence | info |
 | `ONT302` | Target emits a documented projection | info |

@@ -1,6 +1,6 @@
 # OntoC architecture
 
-**Status** · Proposed for Phase 0 review. The package currently provides an installation smoke test. The compiler stages and contracts below are Phase 1 work.
+**Status** · Accepted in ADR 0001. Phase 1A implements the pipeline through IR verification and canonical serialization. Later milestones cover the target stages.
 
 ## Compiler boundaries
 
@@ -19,7 +19,7 @@ YAML source → Parser → Abstract Syntax Model → Semantic Analyzer
 | Backends | Lower verified IR to native artifacts and return their bytes. RDFLib objects and Pydantic code belong in their adapters. |
 | Driver | Orchestrate stages, report structured diagnostics, stage artifacts, and publish the complete bundle. |
 
-Keep these boundaries within one Python package. Use PyYAML with explicit scalar resolution and duplicate-key handling, with Pydantic considered for strict source structure after parsing. Use plain immutable Python types for the IR. Use Typer for CLI arguments, RDFLib for RDF construction and graph tests, pySHACL for validation tests, and Pydantic v2 for generated model tests. Decide whether Jinja2 earns its dependency after the Python lowering prototype. The Phase 0 package has no runtime dependencies. Use uv, Pytest, Ruff, Mypy, and GitHub Actions for development and CI.
+Keep these boundaries within one Python package. Phase 1A uses PyYAML events with explicit scalar resolution and duplicate-key checks, typed source records, a plain immutable Python IR, and Typer for command arguments. Later target milestones use RDFLib for RDF construction, pySHACL for conformance tests, and Pydantic v2 for generated model tests. Evaluate Jinja2 after the Python lowering prototype. The repository uses uv, Pytest, Ruff, Mypy, and GitHub Actions for development and CI.
 
 ## Metamodel and IR
 
@@ -49,6 +49,6 @@ For example, the enterprise Employee inherits the single required displayName fr
 3. **IR compatibility.** Should an external IR schema be supported after the first release, and what migration promises would apply independently of source and compiler versions?
 4. **Instance validation.** Should a later validation command offer inference modes, and how should results identify the entailment regime used?
 5. **Lifecycle.** Which changes are breaking across RDF and model consumers, and how should the plan report changes with different effects across targets?
-6. **Operational limits.** Select parser resource limits and publication behavior on Windows and Linux before making performance and crash-recovery guarantees.
+6. **Operational limits.** Phase 1A bounds source parsing. Measure the expansion of effective constraints in deep, wide ontologies and decide publication behavior on Windows and Linux before making performance and crash-recovery guarantees.
 
-The [ADR](adr/0001-project-architecture.md) captures the proposed decision. The [upstream research](research/upstream-analysis.md) and [roadmap](../ROADMAP.md) give the reuse strategy and Phase 1 acceptance checks.
+The [ADR](adr/0001-project-architecture.md) records the accepted decision. The [upstream research](research/upstream-analysis.md) and [roadmap](../ROADMAP.md) give the reuse strategy and Phase 1 acceptance checks.
