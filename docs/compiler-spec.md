@@ -1,15 +1,17 @@
 # Compiler contract
 
-The current CLI implements `ontoc check SOURCE [--diagnostics text|json] [--normalization-budget N]` through IR verification. It reads a single local file, reports diagnostics, and defaults to text. The [normalization budget](ir-spec.md#normalization-budget) defaults to 100,000 work units. Phase 1C provides the three internal backends. The target-aware command surface below is scheduled for Phase 1D.
+The CLI reads one local source file and defaults to text diagnostics.
 
 ```text
 ontoc check SOURCE [--target owl|shacl|python ...] [--allow-omissions]
                    [--diagnostics text|json] [--normalization-budget N]
 ontoc build SOURCE --target owl|shacl|python [--target ...] --out-dir DIR
-                   [--allow-omissions] [--diagnostics text|json]
+                   [--allow-omissions] [--diagnostics text|json] [--normalization-budget N]
 ```
 
-With no targets, `check` verifies the source through IR construction. With targets, it also runs the same capability analysis as `build`. Repeated targets are treated as a set and processed in canonical ID order. `build` writes artifacts only after all selected targets complete successfully within the requested omission policy.
+Source-only `check` verifies the source through IR construction. Target-aware `check` also executes `analyze_ir`, which verifies the IR, resolves targets, runs target preflight, and negotiates coverage. Analysis returns immutable assessments and diagnostics without invoking emitters or touching output paths. `build` uses the same result and emits only on success. Repeated targets are treated as a set in canonical ID order. Build requires at least one target and an output directory. Omission opt-in requires target selection. Both commands expose the [normalization budget](ir-spec.md#normalization-budget) so they can use identical source acceptance limits. It defaults to 100,000 units.
+
+Target names are `owl`, `shacl`, and `python`. Unknown target IDs are sorted, deduplicated and reported as `ONT303`. Preflight naming failures block compilation under both omission policies.
 
 ## Internal driver
 
@@ -19,7 +21,7 @@ A target declares its ID, contract version, and classification for each known ca
 
 A target can provide `preflight(ir, provenance)`, returning target-specific diagnostics. Every selected preflight runs in target ID order before occurrence analysis. An error stops compilation regardless of omission policy. Python uses this hook to validate model and field names. Diagnostic ordering follows the common contract.
 
-Assessments sort by capability string, then semantic subject tuple, then target ID. Artifact records hold a name and immutable bytes. Collection order is target ID followed by artifact name. Duplicate artifact names or an emission exception fail compilation and discard the entire artifact collection.
+Assessments sort by capability string, then semantic subject tuple, then target ID. Artifact records hold a name and immutable bytes. Collection order is target ID followed by artifact name. Unsafe or conflicting artifact names or an emission exception fail compilation and discard the entire artifact collection.
 
 ## Capability negotiation
 
@@ -52,7 +54,7 @@ Emit `ontology.ttl`. Declare `owl:Ontology`, `owl:Class`, `owl:ObjectProperty`, 
 
 Emit `shapes.ttl`, with a node shape and `sh:targetClass` for each class. Emit one property shape with direct `sh:path` per effective constraint, and optionally `sh:minCount`, `sh:maxCount`, or `sh:in` as needed. Emit `sh:datatype` for data properties and `sh:nodeKind sh:IRI` plus `sh:class` for object properties. Enum list values are `xsd:string` literals. Shapes are open. They neither introduce domain entailments nor create type statements.
 
-The conformance adapter uses the development dependency pySHACL with SHACL Core settings, imports disabled, and entailment set to none. It copies both input graphs and adds only the asserted ontology subclass triples to the data copy, so SHACL class targeting and class checks can traverse subclass relations. For equivalent behavior in another validator, supply those subclass statements with the data and select the same entailment settings.
+The conformance adapter is outside the supported wheel API. It uses the development dependency pySHACL with SHACL Core settings, imports disabled, and entailment set to none. It copies both input graphs and adds only the asserted ontology subclass triples to the data copy, so SHACL class targeting and class checks can traverse subclass relations. For equivalent behavior in another validator, supply those subclass statements with the data and select the same entailment settings.
 
 The local Turtle loader preserves distinct lexical forms of the supported datatypes without modifying RDFLib's global literal normalization setting. Validation represents RDF 1.1 simple strings as `xsd:string` on the data copy, including for value counts and enum membership. Callers providing their own graphs must preserve lexical forms when parsing them. RDFLib's construction-time whitespace handling for `xsd:normalizedString` and `xsd:token` still applies to those datatypes outside the OntoC subset. See [RDF 1.1 literal terms](https://www.w3.org/TR/rdf11-concepts/#section-Graph-Literal) · [SHACL](https://www.w3.org/TR/shacl/) · [pySHACL](https://github.com/RDFLib/pySHACL).
 
@@ -68,8 +70,23 @@ Generated optional fields use a non-nullable annotation and a default factory th
 
 The RDF backends share a sorted N-Triples-compatible Turtle writer. Each statement occupies one LF-terminated line. IRIs are full, literals retain Unicode scalars with explicit control and quote escaping, and output uses UTF-8. OWL emits IRI subjects and predicates with IRI or plain-string objects. SHACL also uses typed literals and stable blank nodes. Labels use SHA-256 over the node role and its NUL-separated semantic key. The keys are the class IRI for a node shape, class and property IRIs for a property shape, and enum IRI plus decimal index for a list cell. Property shapes share the list for an enum, in canonical IR value order. See the [serialization experiment](research/upstream-analysis.md#phase-1b-rdf-serialization-and-dependencies).
 
-Phase 1D defines a published build bundle. It contains `manifest.json` with manifest version, compiler version, source SHA-256, IR version and SHA-256, selected target IDs and versions, omission policy, per-target capability results, and relative artifact paths and SHA-256 hashes. Capability entries use semantic identifiers and omit source positions. Artifact paths are fixed relative names. Keep absolute paths, timing, environment metadata, and unrelated files out of the bundle. The byte guarantee applies to fixed source bytes, compiler release, locked dependency toolchain, and options, on supported configurations verified by tests.
+The [manifest contract](manifest-spec.md) defines the exact schema and encoding. The frontend supplies the digest of the same immutable bytes it parses. The emitter and publisher validate filenames independently. A flat filename has 1–127 ASCII characters, starts with a letter, digit or underscore, and uses only letters, digits, underscores, dots or hyphens. Trailing dots, Windows device stems (`CON`, `PRN`, `AUX`, `NUL`, `COM1` through `COM9`, and `LPT1` through `LPT9`), `manifest.json`, and duplicates or case-insensitive collisions are rejected.
 
-Build in a temporary sibling directory on the destination filesystem. Publish only to a new directory. Concurrent OntoC writers for one destination must serialize publication and check existence while holding the lock. Existing output directories fail with an I/O diagnostic. Reader-visible success consists of the complete renamed bundle. Discard staged files on ordinary failure. Crash recovery and atomic no-replace behavior against external writers require a platform decision before claiming those guarantees.
+Publication requires an existing parent and a new destination. The parent is resolved to a real absolute path, including symlinks and relative components. The leaf is checked using `lstat` so existing files, directories, and dangling symlinks block publication. A persistent `.ontoc-publish.lock` file in that parent defines the lock identity. Native filelock coordination serializes all cooperating publishers sharing this parent, including equivalent destination spellings. Lock acquisition times out after 10 seconds. The leaf may not end in a dot or space or use the internal lock name or `.ontoc-stage-` prefix.
+
+While holding the lock, the publisher writes a temporary sibling staging directory with exclusive creation, verifies its file set and every digest against the manifest, and rechecks the destination. A single directory rename publishes the verified bundle. Ordinary failures remove the staging directory and release the lock. The lock marker stays in place for stable identity. This design is for cooperating processes on local filesystems. POSIX rename can replace an empty directory inserted by an external writer between the final check and rename. Hostile filesystem mutation, network filesystem locking, crash recovery and durable fsync are outside the contract.
+
+## Operational limits
+
+| Resource | Limit | Accounting |
+| --- | --- | --- |
+| Source identifiers and namespace bases | 4,096 characters | Checked at name resolution, including the expanded IRI |
+| Capability assessments | 60,000 | Occurrences multiplied by distinct selected targets. Extraction stops before sorting if it exceeds the available occurrence slots |
+| Assessment text | 16 MiB | UTF-8 bytes of subject IRIs for every assessment plus per-assessment reason bytes |
+| Target diagnostics | 16 MiB | Sum of compact ASCII JSON diagnostic row sizes, including repeated source paths and related locations, before final sorting or deduplication |
+| Emitted artifact payloads | 64 MiB combined | Sum of artifact byte lengths, checked as backend results are collected |
+| Encoded build manifest | 64 MiB | Serialized UTF-8 bytes including final LF |
+
+Limits are independent of the configurable normalization budget and do not truncate coverage. Target analysis exhaustion yields `ONT305` and discards partial assessments and diagnostics. Artifact or manifest byte exhaustion yields `ONT401`. Per-backend artifact payloads and the encoded manifest are materialized before their byte-size checks. These ceilings bound accepted work and output. Process memory also includes IR, backend state and serialization intermediates. See the [Phase 1D measurements](research/upstream-analysis.md#phase-1d-publication-and-resource-measurements).
 
 Later lifecycle work can compare manifests and semantic IRs in a read-only `plan` and summarize changes to axioms and constraints. Compatibility classification, remote state, registry publication, live apply, and migrations are outside Phase 1.

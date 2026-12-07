@@ -1,7 +1,9 @@
 """Semantic occurrences and target coverage classifications."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import StrEnum
+from itertools import islice
 
 from .ir import ClassRange, OntologyIR
 
@@ -53,30 +55,25 @@ class Assessment:
     decision: Decision
 
 
-def extract_occurrences(ir: OntologyIR) -> tuple[Occurrence, ...]:
-    """Enumerate capability occurrences from verified IR in semantic order."""
-    result = [Occurrence(Capability.METADATA, (ir.metadata.iri,))]
+def _occurrences(ir: OntologyIR) -> Iterator[Occurrence]:
+    yield Occurrence(Capability.METADATA, (ir.metadata.iri,))
     for cls in ir.classes:
         subject = (cls.iri,)
-        result.append(Occurrence(Capability.CLASS, subject))
+        yield Occurrence(Capability.CLASS, subject)
         if cls.label is not None or cls.description is not None:
-            result.append(Occurrence(Capability.METADATA, subject))
+            yield Occurrence(Capability.METADATA, subject)
         if cls.parent_iri is not None:
-            result.append(Occurrence(Capability.SUBCLASS, subject))
+            yield Occurrence(Capability.SUBCLASS, subject)
 
     ranges = {prop.iri: prop.range for prop in ir.properties}
     for prop in ir.properties:
         subject = (prop.iri,)
-        result.extend(
-            (
-                Occurrence(Capability.PROPERTY, subject),
-                Occurrence(Capability.RANGE, subject),
-            )
-        )
+        yield Occurrence(Capability.PROPERTY, subject)
+        yield Occurrence(Capability.RANGE, subject)
         if prop.label is not None or prop.description is not None:
-            result.append(Occurrence(Capability.METADATA, subject))
+            yield Occurrence(Capability.METADATA, subject)
         if prop.domain_iri is not None:
-            result.append(Occurrence(Capability.DOMAIN, subject))
+            yield Occurrence(Capability.DOMAIN, subject)
 
     for rule in ir.constraints:
         pair = (rule.class_iri, rule.property_iri)
@@ -85,14 +82,26 @@ def extract_occurrences(ir: OntologyIR) -> tuple[Occurrence, ...]:
             if isinstance(ranges[rule.property_iri], ClassRange)
             else Capability.DATATYPE
         )
-        result.append(Occurrence(kind, pair))
+        yield Occurrence(kind, pair)
         if rule.minimum > 0 or rule.maximum is not None:
-            result.append(Occurrence(Capability.COUNT, pair))
+            yield Occurrence(Capability.COUNT, pair)
         if rule.enum_iri is not None:
-            result.append(Occurrence(Capability.ENUM, pair))
-    return tuple(
-        sorted(
-            result,
-            key=lambda occurrence: (occurrence.capability.value, occurrence.subject),
-        )
-    )
+            yield Occurrence(Capability.ENUM, pair)
+
+
+class OccurrenceLimitError(ValueError):
+    """Occurrence extraction exceeds the target analysis row limit."""
+
+
+def extract_occurrences(
+    ir: OntologyIR, *, limit: int | None = None
+) -> tuple[Occurrence, ...]:
+    """Enumerate capability occurrences from verified IR in semantic order."""
+    occurrences = _occurrences(ir)
+    if limit is None:
+        result = list(occurrences)
+    else:
+        result = list(islice(occurrences, limit + 1))
+        if len(result) > limit:
+            raise OccurrenceLimitError
+    return tuple(sorted(result, key=lambda item: (item.capability.value, item.subject)))

@@ -1,6 +1,6 @@
 # Diagnostic contract
 
-A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve. The frontend reports source diagnostics. The Phase 1B driver reports target coverage, emission failures, and internal failures.
+A diagnostic is immutable and carries a stable code. Code and structured details are the programmatic interface. Message phrasing can evolve. The frontend reports source diagnostics. The driver reports target coverage, emission, publication and internal failures.
 
 ## Fields
 
@@ -34,10 +34,12 @@ Source spans have one-based lines and Unicode code-point columns, with inclusive
 | `ONT206` | Invalid enum definition, use, or inherited enum replacement | error |
 | `ONT207` | Constraint outside the declared domain | error |
 | `ONT208` | Normalization work budget exceeded | error |
+| `ONT209` | Identifier or namespace base exceeds the 4,096-character limit | error |
 | `ONT301` | Target does not support this occurrence | info |
 | `ONT302` | Target emits a documented projection | info |
 | `ONT303` | Uncovered occurrence, or invalid target selection | error, or warning for an uncovered occurrence with explicit omission opt-in |
 | `ONT304` | Generated name is invalid, reserved, or collides | error |
+| `ONT305` | Target analysis resource limit exceeded | error |
 | `ONT401` | Backend emission or output publication failure | error |
 | `ONT900` | Internal invariant failure | error |
 
@@ -53,6 +55,10 @@ Python preflight reports `ONT304` at the target stage with target `python`. Deta
 
 `ONT208` is reported in the `normalize` stage with exit code 1. Its details contain `budget`, `used` before the rejected operation, `requested` for that operation, and `resource` (`constraint_slots` or `related_locations`). The location identifies the class or constraint at which normalization stopped. Earlier diagnostics are retained. A budget failure produces no IR or provenance.
 
+`ONT209` uses stage `analyze` and exit 1. `ONT305` uses stage `target` and exit 1, with `details.resource` (`assessments`, `assessment_text_bytes`, or `diagnostic_bytes`) and `details.limit`. The single limit diagnostic replaces incomplete coverage evidence. `ONT401` uses stage `emit` for backend, artifact-name or output-size failures, and `publish` for destination, lock, staging, verification or rename failures. An unexpected manifest construction invariant is `ONT900` at stage `emit`.
+
+Text success summaries use stdout. A target check can report information or warnings and still succeed. A build reports success after publication.
+
 Sort by display path, source start position, code, target, capability, subject tuple, then canonical serialized diagnostic as a final tiebreaker. Use empty strings, zero positions, and empty tuples for missing sort keys. Emit one diagnostic per distinct condition at that location and continue analysis where downstream facts remain reliable. Stop stages that depend on failed prerequisites, and suppress cascades for unresolved symbols.
 
 Text mode writes diagnostics to stderr in the form `path:line:column: severity CODE: message`, using only available location components. JSON mode writes one UTF-8 object to stdout, with `schema_version: "0.1"` and a `diagnostics` array, including an empty array on clean success. Normal text summaries are suppressed in JSON mode. Typer usage failures before source processing are outside the versioned JSON contract.
@@ -60,7 +66,7 @@ Text mode writes diagnostics to stderr in the form `path:line:column: severity C
 | Exit | Meaning |
 | --- | --- |
 | 0 | Requested operation succeeded, optionally with warnings or information |
-| 1 | Source, target capability, or target naming error |
+| 1 | Source, target capability, target naming, or analysis resource error |
 | 2 | CLI usage error |
 | 3 | Input I/O, emission, or publication failure |
 | 4 | Internal compiler invariant failure |

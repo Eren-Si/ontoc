@@ -99,8 +99,22 @@ class _Analyzer:
             )
         return source.value
 
+    def identifier_fits(self, size: int, source: Located[str]) -> bool:
+        if size <= 4096:
+            return True
+        self.error(
+            "ONT209",
+            "Identifier exceeds the limit of 4096 characters.",
+            source.location,
+        )
+        return False
+
     def expand(self, source: Located[str]) -> str | None:
         raw = source.value
+        if not self.identifier_fits(
+            len(raw.removeprefix("<").removesuffix(">")), source
+        ):
+            return None
         if raw.startswith("<") and raw.endswith(">"):
             iri = raw[1:-1]
         else:
@@ -124,6 +138,8 @@ class _Analyzer:
                 return None
             base = self.namespaces[prefix]
             if base is None:
+                return None
+            if not self.identifier_fits(len(base) + len(name), source):
                 return None
             iri = base + name
         if not valid_user_iri(iri):
@@ -408,6 +424,8 @@ class _Analyzer:
     def read(self, ast: OntologySyntax) -> ResolvedOntology | None:
         metadata = ast.metadata
         iri = metadata.iri.value
+        if not self.identifier_fits(len(iri), metadata.iri):
+            return None
         if valid_user_iri(iri):
             self.register(iri, "ontology", metadata.iri)
         else:
@@ -432,6 +450,8 @@ class _Analyzer:
         for namespace in ast.namespaces:
             prefix, base = namespace.prefix, namespace.base
             self.namespaces[prefix.value] = None
+            if not self.identifier_fits(len(base.value), base):
+                continue
             if not PREFIX.fullmatch(prefix.value) or prefix.value in RESERVED_PREFIXES:
                 self.error(
                     "ONT201",

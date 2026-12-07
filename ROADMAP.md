@@ -16,11 +16,11 @@ Delivered and reviewed. The internal driver verifies IR, registers targets, nego
 
 ### Phase 1C · SHACL and Python Backends
 
-Implemented. The SHACL backend and local pySHACL adapter validate RDF fixtures, including inherited checks and distinct numeric lexical forms. Python preflight verifies generated identifiers and the generated Pydantic models validate strict records. The three-target enterprise example achieves complete coverage and verifies the independently reviewed artifacts.
+Delivered and reviewed. The SHACL backend and local pySHACL adapter validate RDF fixtures, including inherited checks and distinct numeric lexical forms. Python preflight verifies generated identifiers and the generated Pydantic models validate strict records. The three-target enterprise example achieves complete coverage and verifies the independently reviewed artifacts.
 
 ### Phase 1D · Complete CLI and Reproducible Build System
 
-Pending Phase 1C review. Complete the target-aware CLI, manifest, and publication flow. Verify build isolation, output-path conflicts, staged failure, and concurrent publication. Exercise byte reproducibility and RDF graph equivalence with repeated runs across supported environments. Finish the usage examples against the implemented commands.
+Implemented and pending Phase 1D review. Target-aware checking, reproducible manifests, staged publication, concurrent writer coordination and clean-wheel CI are in place. See the [compiler contract](docs/compiler-spec.md) and [Quick Start](README.md#quick-start). Release tagging and Phase 2 require review approval.
 
 Phase 1 is complete when the full bundle builds from the checked-in example without uncovered capability errors, the negative and reproducibility fixtures pass, and each supported mapping and known projection is documented. Any compatibility claim must have a corresponding conformance test.
 

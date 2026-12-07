@@ -2,6 +2,7 @@
 
 import logging
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
 
 from .analyzer import analyze
@@ -21,6 +22,7 @@ class CheckResult:
     provenance: Provenance | None
     diagnostics: tuple[Diagnostic, ...]
     exit_code: int
+    source_sha256: str | None = None
 
 
 def _failed(diagnostics: tuple[Diagnostic, ...], exit_code: int = 1) -> CheckResult:
@@ -80,7 +82,7 @@ def check_source(
     except IRVerificationError:
         logger.debug("Frontend produced invalid IR.", exc_info=True)
         return internal_error()
-    return CheckResult(ir, provenance, (), 0)
+    return CheckResult(ir, provenance, (), 0, sha256(source).hexdigest())
 
 
 def check_file(

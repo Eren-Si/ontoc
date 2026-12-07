@@ -37,3 +37,18 @@ jobs:
       - run: uv run --locked mypy
       - run: uv run --locked pytest
       - run: uv build
+      - name: Smoke-test the installed wheel without development dependencies
+        shell: pwsh
+        run: |
+          $runtime = Join-Path $env:RUNNER_TEMP "ontoc-runtime.txt"
+          $venv = Join-Path $env:RUNNER_TEMP "ontoc-wheel"
+          $wheel = (Get-ChildItem dist/*.whl).FullName
+          uv export --locked --no-dev --no-emit-project --no-hashes --output-file $runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv venv --python '${{ matrix.python }}' $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv $(if ($IsWindows) { "Scripts/python.exe" } else { "bin/python" })
+          uv pip install --python $python -r $runtime $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I tests/wheel_smoke.py
+          exit $LASTEXITCODE

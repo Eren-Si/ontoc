@@ -20,10 +20,12 @@ type Code = Literal[
     "ONT206",
     "ONT207",
     "ONT208",
+    "ONT209",
     "ONT301",
     "ONT302",
     "ONT303",
     "ONT304",
+    "ONT305",
     "ONT401",
     "ONT900",
 ]
@@ -117,6 +119,10 @@ class Diagnostic:
 
 def _canonical(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def diagnostic_size(diagnostic: Diagnostic) -> int:
+    return len(_canonical(diagnostic.as_object()))
 
 
 def sort_diagnostics(diagnostics: Iterable[Diagnostic]) -> tuple[Diagnostic, ...]:

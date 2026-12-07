@@ -70,3 +70,20 @@ RDFLib 7.6.0 normalizes numeric literals by default. Its Turtle scanner also con
 For Pydantic, a non-nullable annotation with a plain `None` default rejects input null but dumps the omitted value as null and advertises a null default in JSON Schema. A nullable annotation accepts input null. The selected combination uses a non-nullable annotation, an omission-only default factory, and `exclude_if` on the field. This preserves strict validation and omits the missing value from dumps and schema defaults. Tests exercise the generated modules on the locked Pydantic 2.14.4 and the lower bound 2.12.5. [Pydantic field documentation](https://docs.pydantic.dev/latest/concepts/fields/) · [Pydantic 2.12.5](https://pypi.org/project/pydantic/2.12.5/)
 
 Pydantic 2.14.4 and pydantic-core 2.50.5 (MIT) were already locked through Typer. OntoC now declares Pydantic directly for preflight and model validation. pySHACL 0.40.2 (Apache-2.0) is development-only. Its added locked dependencies are OWL-RL 7.6.2 (W3C-20150513), html5rdf 1.2.1 (MIT), PrettyTable 3.19.0 (BSD-3-Clause), and wcwidth 0.9.6 (MIT). The conformance adapter disables inference, including OWL-RL. These packages remain separate distributions. Preserve their notices when redistributing them. [Pydantic license](https://github.com/pydantic/pydantic/blob/main/LICENSE) · [pySHACL license](https://github.com/RDFLib/pySHACL/blob/master/LICENSE.txt) · [OWL-RL license](https://github.com/RDFLib/OWL-RL/blob/master/LICENSE.txt)
+
+## Phase 1D publication and resource measurements
+
+The publisher uses the native Windows and Unix implementations of filelock 3.32.7 under its MIT license. The current wheel declares that version as the lower bound for the lock options used by OntoC. Native locking is required, the lock marker stays in place, and the code does not copy upstream implementation. Platform opt-ins and the stable lock file are explicit. [filelock documentation](https://py-filelock.readthedocs.io/en/latest/) · [MIT license at 3.32.7](https://github.com/tox-dev/filelock/blob/3.32.7/LICENSE)
+
+The standard-library temporary directory, hashing and directory rename primitives stage and publish locally. Directory rename on POSIX can replace an empty destination directory, so OntoC coordinates cooperating writers and checks the target before committing. [Python os.rename](https://docs.python.org/3.12/library/os.html#os.rename)
+
+Synthetic classes each extend a base with required data properties and are built with all three targets and provenance. The Windows/Python 3.12.3 run used tracemalloc across parsing, analysis, JSON diagnostics, emission and manifest encoding. Sizes are decimal bytes. Timings include tracing overhead. The same source generator is exercised by `tests/test_build.py`.
+
+| Children × rules | Namespace padding | Effective constraints | Assessments returned | Diagnostic JSON | Artifacts | Manifest | Peak traced bytes | Seconds | Outcome |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 300 × 6 | 0 | 1,806 | 12,678 | 6,518,022 | 1,970,032 | 2,676,750 | 38,705,493 | 10.47 | Complete |
+| 500 × 8 | 0 | 4,008 | 27,102 | 14,160,362 | 4,260,676 | 5,768,342 | 84,231,671 | 22.16 | Complete |
+| 500 × 8 | 1,024 | 4,008 | 0 | 259 | 0 | 0 | 8,532,323 | 1.15 | Assessment text bound |
+| 550 × 20 | 0 | 11,020 | 0 | 246 | 0 | 0 | 20,417,287 | 1.76 | Assessment count bound |
+
+These measurements informed separate row, assessment-text, diagnostic and output limits. Repeated provenance can dominate diagnostic output even when the IR is modest. The diagnostic budget counts related locations each time they are serialized. Single backend output buffers and the manifest encoder still allocate before size checks, and the peak above measures Python allocations rather than total process memory. A process-wide budget and streaming backends remain open.

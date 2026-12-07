@@ -1,6 +1,6 @@
 # ADR 0001 · Compiler architecture for OntoC
 
-**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1C implements the three internal targets.
+**Status** · Accepted following Phase 0 review on 2026-12-07. Phase 1D implements the local build pipeline.
 
 ## Context
 
@@ -30,4 +30,6 @@ Phase 1A selects the YAML event reader and its input limits. Phase 1B selects an
 
 Phase 1C adds target preflight for naming errors, extends the Turtle writer with deterministic shape and list nodes, and verifies the model projection with generated Pydantic classes. The preflight uses the provenance sidecar and runs before capability negotiation and emission. The driver retains the all-or-nothing in-memory result.
 
-External IR versioning, cross-platform publication, inference, and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).
+Phase 1D makes verified target analysis reusable across check and build. It adds deterministic manifests and staged local publication using native filelock coordination. A lock per resolved parent uses one lock for equivalent destination names and serializes sibling builds during publication. Direct writing into the public directory exposes incomplete results. Soft markers and custom platform locking require additional coordination and failure semantics. The [publication contract](../compiler-spec.md#determinism-and-publication) covers cooperating local writers.
+
+External IR versioning, inference, and lifecycle policy remain open. See [architecture questions](../architecture.md#open-review-questions).

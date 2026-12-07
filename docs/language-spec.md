@@ -60,3 +60,5 @@ A class's `constraints` mapping specifies checks on instance values for the refe
 RDF validation counts distinct RDF value nodes for direct property paths and checks the declared RDF datatype or the relationship's IRI node kind and class membership. Python validates one explicit model at a time and counts scalar presence or list entries. The [compiler specification](compiler-spec.md) defines the effect of these different input models. Constraints leave other properties open. Missing required data can fail validation even while the OWL ontology is satisfiable.
 
 Custom datatypes, nullable values, multiple inheritance, qualified counts, computed defaults, complex property paths, rules, actions, database bindings, runtime execution, AI, automatic ontology generation, and visual modeling are outside version 0.1.
+
+The implementation bounds source identifiers and namespace bases to 4,096 characters, including the expanded IRI. This operational limit is reported as `ONT209`. See the [compiler operational limits](compiler-spec.md#operational-limits).

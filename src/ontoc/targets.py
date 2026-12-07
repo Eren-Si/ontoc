@@ -1,7 +1,7 @@
 """Internal target declarations, registry, and artifact boundary."""
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -9,6 +9,26 @@ from .capabilities import Assessment, Capability, Classification, Decision, Occu
 from .diagnostics import Diagnostic
 from .ir import OntologyIR
 from .provenance import Provenance
+
+MANIFEST_NAME = "manifest.json"
+_PORTABLE_NAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.-]{0,126}")
+_DEVICE_NAMES = {"aux", "con", "nul", "prn"} | {
+    f"{prefix}{number}" for prefix in ("com", "lpt") for number in range(1, 10)
+}
+
+
+def validate_artifact_name(name: str, seen: set[str]) -> None:
+    folded = name.casefold()
+    if (
+        not _PORTABLE_NAME.fullmatch(name)
+        or name.endswith(".")
+        or folded.split(".", 1)[0] in _DEVICE_NAMES
+        or folded == MANIFEST_NAME
+        or folded in seen
+    ):
+        raise ValueError(f"Unsafe or conflicting artifact name {name!r}.")
+    seen.add(folded)
+
 
 _TARGET_ID = re.compile(r"[a-z][a-z0-9_-]*")
 _COVERAGE = {
@@ -30,7 +50,7 @@ class Artifact:
 
 type Analyze = Callable[[OntologyIR, Occurrence], Decision | None]
 type Emit = Callable[[OntologyIR, tuple[Assessment, ...]], tuple[Artifact, ...]]
-type Preflight = Callable[[OntologyIR, Provenance | None], tuple[Diagnostic, ...]]
+type Preflight = Callable[[OntologyIR, Provenance | None], Iterable[Diagnostic]]
 
 
 @dataclass(frozen=True, slots=True)

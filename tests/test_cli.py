@@ -52,7 +52,7 @@ def test_cli_json_document_and_output_channels(monkeypatch: pytest.MonkeyPatch) 
     assert diagnostic["related"][0]["location"]["span"]["start"]["line"] == 6
 
 
-@pytest.mark.parametrize("extra", [["--target", "owl"], ["--diagnostics", "xml"]])
+@pytest.mark.parametrize("extra", [["--allow-omissions"], ["--diagnostics", "xml"]])
 def test_cli_rejects_unsupported_usage(extra: list[str]) -> None:
     result = runner.invoke(cli.app, ["check", EXAMPLE, *extra])
     assert result.exit_code == 2

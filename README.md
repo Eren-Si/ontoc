@@ -1,58 +1,46 @@
 # OntoC
 
-OntoC is an open-source project for developing ontologies as versioned, testable source code. The internal compiler emits OWL in Turtle, SHACL Core shapes, and Python/Pydantic models.
+OntoC compiles versioned YAML ontology definitions into OWL in Turtle, SHACL Core shapes, and Python/Pydantic models. The source language supports metadata, namespaces, classes with single inheritance, data and object properties, domain and range, enumerations, and effective instance constraints.
 
-**Status** · Phase 1C provides all three in-memory backends and target preflight. The CLI currently validates source files.
+**Status** · Phase 1D implements the target-aware CLI and reproducible local build bundles. The project is awaiting its initial release review.
 
-In the [enterprise example](examples/enterprise/ontology.yaml), the domain and range of `assignedTo` describe the types entailed by an assignment in OWL. A separate `min: 1` constraint requires a value when an employee record is validated. The target mappings are documented in the [compiler specification](docs/compiler-spec.md).
+## Quick start
 
-## Validate a source file
+From the repository root with Python 3.12+ and uv installed, run the following commands. Use new paths for the output directories on each run.
 
-```sh
-uv sync --locked
-uv run --locked ontoc check examples/enterprise/ontology.yaml --diagnostics text
-uv run --locked ontoc check examples/enterprise/ontology.yaml --diagnostics json
-```
+~~~sh
+uv sync --locked --no-dev
+uv run --locked --no-dev ontoc check examples/enterprise/ontology.yaml
+uv run --locked --no-dev ontoc check examples/enterprise/ontology.yaml --target owl --target shacl
+uv run --locked --no-dev ontoc build examples/enterprise/ontology.yaml --target owl --target shacl --target python --out-dir enterprise-build
+uv run --locked --no-dev ontoc build examples/enterprise/ontology.yaml --target owl --allow-omissions --out-dir enterprise-owl
+~~~
 
-The text command prints `Source is valid.` for this example. The JSON command prints `{"diagnostics":[],"schema_version":"0.1"}`. Diagnostics for invalid sources include file locations, stable codes, and related locations when applicable. See the [diagnostic contract](docs/diagnostics-spec.md) for exit codes and output channels.
+In the [enterprise example](examples/enterprise/ontology.yaml), the domain and range of the `assignedTo` property determine types entailed by an RDF assignment. A separate `min: 1` constraint requires an assignment during instance validation. OWL and SHACL together cover all 35 distinct occurrences. OWL alone leaves 15 validation occurrences uncovered. Strict mode reports these as errors, and `--allow-omissions` turns them into warnings. Source errors and target naming errors remain blocking.
 
-For a model that exceeds the default normalization budget, use `ontoc check SOURCE --normalization-budget N` to set a positive limit for that invocation. See the [IR specification](docs/ir-spec.md#normalization-budget) for what the budget counts.
+The three-target build publishes `ontology.ttl`, `shapes.ttl`, `models.py`, and `manifest.json` together. The manifest records coverage, target contract versions, and SHA-256 values for the source, semantic IR, and artifacts. It is reproducible with identical source bytes, compiler version, locked dependencies, and canonical build options on the verified configurations. The OWL emitter covers only the documented subset, and each target retains its own semantics. See the [compiler contract](docs/compiler-spec.md) and [manifest contract](docs/manifest-spec.md).
 
-For developer inspection, the internal Python API `ontoc.frontend.check_file(Path(...))` returns a result with verified IR, provenance, and diagnostics. `ontoc.ir.canonical_json` and `ontoc.ir.semantic_hash` inspect the semantic IR. The [reviewed golden fixture](tests/fixtures/enterprise.ir.json) is checked byte for byte against the enterprise example.
+Use `--diagnostics json` for one versioned JSON document on stdout. Text diagnostics go to stderr and success summaries go to stdout. Both commands accept `--normalization-budget N` with a default of 100,000 work units. The destination needs an existing parent directory and must be available for a new bundle. See the [diagnostic contract](docs/diagnostics-spec.md).
 
-## Compile the enterprise OWL example
-
-```sh
-uv run --locked python examples/enterprise/compile_owl.py
-```
-
-The [Python example](examples/enterprise/compile_owl.py) calls `compile_ir` with the verified IR and provenance. Strict OWL-only compilation reports 15 uncovered validation occurrences. Explicit omissions turn those errors into warnings and allow compilation. The script sends both JSON reports to stderr and the generated Turtle to stdout. The bytes are tested against the [reviewed Turtle fixture](tests/fixtures/enterprise.owl.golden.ttl).
-
-## Compile and validate all three enterprise artifacts
-
-```sh
-uv run --locked python examples/enterprise/compile_enterprise.py
-```
-
-The [integration example](examples/enterprise/compile_enterprise.py) compiles all three targets in strict mode, validates two local RDF fixture graphs with pySHACL, and loads the generated Pydantic models to check application records. OWL and SHACL cover all 35 enterprise occurrences together. Python reports the record-level projections separately. The script prints coverage and validation results while keeping artifacts in memory.
+Generated models require Python 3.12+ and Pydantic 2.12.5 or newer within the 2.x series. A missing optional field has a `None` instance attribute and is excluded from normal serialization. Explicit input `None` for that field fails validation. The local pySHACL conformance adapter is for development and is outside the supported wheel API.
 
 ## Development
 
-Use Python 3.12+ and uv. Run these commands from the repository root.
-
-```sh
+~~~sh
 uv sync --locked
 uv run --locked pytest
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv build
-```
+~~~
+
+The [integration example](examples/enterprise/compile_enterprise.py) also exercises two RDF fixtures through the development-only pySHACL adapter and validates generated Python records.
 
 ## Specifications and roadmap
 
 - [Architecture and open questions](docs/architecture.md)
-- [Source language](docs/language-spec.md), [IR contract](docs/ir-spec.md), [compiler contract](docs/compiler-spec.md), and [diagnostics](docs/diagnostics-spec.md)
+- [Source language](docs/language-spec.md), [IR contract](docs/ir-spec.md), [compiler contract](docs/compiler-spec.md), [manifest](docs/manifest-spec.md), and [diagnostics](docs/diagnostics-spec.md)
 - [Upstream research and licensing](docs/research/upstream-analysis.md) and [architecture decision record](docs/adr/0001-project-architecture.md)
 - [Implementation milestones](ROADMAP.md) and [contribution guide](CONTRIBUTING.md)
 

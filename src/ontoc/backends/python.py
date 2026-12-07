@@ -124,30 +124,25 @@ def _fields_by_class(ir: OntologyIR) -> dict[str, list[EffectiveConstraint]]:
     return fields
 
 
-def _preflight(ir: OntologyIR, provenance: Provenance | None) -> tuple[Diagnostic, ...]:
-    diagnostics = list(
-        _check_names(
-            "model",
-            (SemanticLocation("class", (cls.iri,), "iri") for cls in ir.classes),
-            provenance,
-        )
+def _preflight(ir: OntologyIR, provenance: Provenance | None) -> Iterable[Diagnostic]:
+    yield from _check_names(
+        "model",
+        (SemanticLocation("class", (cls.iri,), "iri") for cls in ir.classes),
+        provenance,
     )
     for rules in _fields_by_class(ir).values():
-        diagnostics.extend(
-            _check_names(
-                "field",
-                (
-                    SemanticLocation(
-                        "constraint",
-                        (rule.class_iri, rule.property_iri),
-                        "property_iri",
-                    )
-                    for rule in rules
-                ),
-                provenance,
-            )
+        yield from _check_names(
+            "field",
+            (
+                SemanticLocation(
+                    "constraint",
+                    (rule.class_iri, rule.property_iri),
+                    "property_iri",
+                )
+                for rule in rules
+            ),
+            provenance,
         )
-    return tuple(diagnostics)
 
 
 def _field(rule: EffectiveConstraint, annotation: str) -> list[str]:
