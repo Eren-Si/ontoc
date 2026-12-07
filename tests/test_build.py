@@ -234,6 +234,7 @@ def test_existing_destinations_stay_untouched(tmp_path: Path, kind: str) -> None
             out.symlink_to(tmp_path / "missing", target_is_directory=True)
         except OSError:
             pytest.skip("Directory symlinks are unavailable to this runner.")
+    link_before = out.readlink() if kind == "dangling-symlink" else None
     result = runner.invoke(cli.app, _build_args(out))
     assert result.exit_code == 3
     assert any(
@@ -246,7 +247,8 @@ def test_existing_destinations_stay_untouched(tmp_path: Path, kind: str) -> None
     elif kind == "directory":
         assert _snapshot(out) == {"keep": b"keep"}
     else:
-        assert out.readlink() == tmp_path / "missing"
+        assert out.is_symlink() and out.readlink() == link_before
+        assert not (tmp_path / "missing").exists()
 
 
 Failure = Callable[..., object]
